@@ -1,0 +1,38 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Local storefront catalog and future backend data
+/src/data/storeData.json
+/backend/.env
+/backend/.env.*
+!/backend/.env.example
+/backend/data/
+/backend/*.db
+/backend/*.sqlite
+/backend/*.sqlite3
+/converter/
+/converter/*
+/src/data/*
+!/src/data/storeData.example.json
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
