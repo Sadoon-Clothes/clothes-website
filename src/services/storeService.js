@@ -1,6 +1,6 @@
 import { createProductRecord } from '../utils/productDate'
 
-const apiBaseUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3001/api').replace(/\/$/, '')
+const apiBaseUrl = (import.meta.env.VITE_API_URL || 'https://clothes-backend-three.vercel.app/api').replace(/\/$/, '')
 
 export let storeData
 
