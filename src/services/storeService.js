@@ -1,19 +1,27 @@
 import { createProductRecord } from '../utils/productDate'
 
-const storeDataUrl = 'https://raw.githubusercontent.com/Sadoon-Clothes/Sadoon-Data-Content/main/storeData.json'
+const apiBaseUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3001/api').replace(/\/$/, '')
 
 export let storeData
 
-export async function initializeStore() {
-  const response = await fetch(storeDataUrl, { cache: 'no-cache' })
-  if (!response.ok) throw new Error(`store_data_http_${response.status}`)
+async function request(path, options = {}) {
+  const response = await fetch(`${apiBaseUrl}${path}`, options)
+  if (!response.ok) throw new Error(`store_api_http_${response.status}`)
+  return response.json()
+}
 
-  const data = await response.json()
+function isStoreData(data) {
   const collections = ['banners', 'categories', 'subcategories', 'brands', 'products', 'offers', 'reviews']
-  if (!data || typeof data !== 'object' || !data.store || typeof data.store !== 'object' || collections.some((key) => !Array.isArray(data[key]))) {
+  return data && typeof data === 'object'
+    && data.store && typeof data.store === 'object'
+    && collections.every((key) => Array.isArray(data[key]))
+}
+
+export async function initializeStore() {
+  const data = await request('/store')
+  if (!isStoreData(data)) {
     throw new Error('invalid_store_data')
   }
-
   storeData = data
 }
 
@@ -33,5 +41,15 @@ export const categoryService = {
 }
 export const reviewService = {
   getByProduct: (productId) => Promise.resolve(storeData.reviews.filter((review) => review.productId === Number(productId))),
-  submit: (review) => Promise.resolve({ ...review, id: Date.now(), date: new Date().toISOString().slice(0, 10) }),
+  submit: async (review) => {
+    const result = await request('/reviews', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(review),
+    })
+    const product = storeData.products.find((item) => item.id === result.product.id)
+    if (product) Object.assign(product, result.product)
+    storeData.reviews.push(result.review)
+    return result.review
+  },
 }

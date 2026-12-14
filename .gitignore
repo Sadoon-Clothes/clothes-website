@@ -11,16 +11,10 @@ node_modules
 dist
 dist-ssr
 *.local
+/backend/
 
 # Local storefront catalog and future backend data
 /src/data/storeData.json
-/backend/.env
-/backend/.env.*
-!/backend/.env.example
-/backend/data/
-/backend/*.db
-/backend/*.sqlite
-/backend/*.sqlite3
 /converter/
 /converter/*
 /src/data/*

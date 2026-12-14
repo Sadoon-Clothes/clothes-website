@@ -1,32 +1,38 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useState } from 'react'
 import { storeData } from '../services/storeService'
-import { useAuth } from './AuthContext'
 import { useLocale } from './LocaleContext'
 
 const ShopContext = createContext(null)
+const WISHLIST_KEY = 'sadoon-wishlist'
 
-function wishlistKey(email) {
-  return `sadoon-wishlist-${email}`
-}
-
-function loadSavedProducts(email) {
-  const savedItems = JSON.parse(localStorage.getItem(wishlistKey(email)) || '[]')
+function loadSavedProducts() {
+  const legacyKeys = Object.keys(localStorage).filter((key) => key.startsWith('sadoon-wishlist-'))
+  const savedItems = JSON.parse(localStorage.getItem(WISHLIST_KEY) || '[]')
   if (!Array.isArray(savedItems)) throw new Error('invalid_wishlist_storage')
-  return savedItems.flatMap((savedItem) => {
+  for (const key of legacyKeys) {
+    const legacyItems = JSON.parse(localStorage.getItem(key) || '[]')
+    if (!Array.isArray(legacyItems)) throw new Error('invalid_wishlist_storage')
+    savedItems.push(...legacyItems)
+  }
+  if (savedItems.some((item) => !item || typeof item !== 'object' || item.id == null)) {
+    throw new Error('invalid_wishlist_storage')
+  }
+  const uniqueItems = [...new Map(savedItems.map((item) => [item.id, item])).values()]
+  const products = uniqueItems.flatMap((savedItem) => {
     const currentProduct = storeData.products.find((product) => product.id === savedItem.id)
     return currentProduct ? [{ ...savedItem, ...currentProduct }] : []
   })
+  localStorage.setItem(WISHLIST_KEY, JSON.stringify(products))
+  localStorage.removeItem('sadoon-local-accounts')
+  localStorage.removeItem('sadoon-local-session')
+  legacyKeys.forEach((key) => localStorage.removeItem(key))
+  return products
 }
 
 export function ShopProvider({ children }) {
-  const { user } = useAuth()
-  return <UserShopProvider key={user?.email || 'guest'} user={user}>{children}</UserShopProvider>
-}
-
-function UserShopProvider({ children, user }) {
   const { locale } = useLocale()
-  const [wishlist, setWishlist] = useState(() => user ? loadSavedProducts(user.email) : [])
+  const [wishlist, setWishlist] = useState(loadSavedProducts)
   const [toast, setToast] = useState(null)
 
   const notify = useCallback((message) => {
@@ -36,21 +42,15 @@ function UserShopProvider({ children, user }) {
   }, [])
 
   const toggleWishlist = useCallback((product) => {
-    if (!user) {
-      notify(locale === 'ar' ? 'سجّل الدخول أولاً لإضافة المنتجات للمفضلة' : 'Sign in to save products to your wishlist')
-      return false
-    }
-
-    const savedItems = loadSavedProducts(user.email)
-    const exists = savedItems.some((item) => item.id === product.id)
+    const exists = wishlist.some((item) => item.id === product.id)
     const updatedItems = exists
-      ? savedItems.filter((item) => item.id !== product.id)
-      : [...savedItems, product]
-    localStorage.setItem(wishlistKey(user.email), JSON.stringify(updatedItems))
+      ? wishlist.filter((item) => item.id !== product.id)
+      : [...wishlist, product]
+    localStorage.setItem(WISHLIST_KEY, JSON.stringify(updatedItems))
     setWishlist(updatedItems)
     notify(locale === 'ar' ? (exists ? 'تمت الإزالة من المفضلة' : 'تمت الإضافة إلى المفضلة') : (exists ? 'Removed from wishlist' : 'Saved to wishlist'))
     return true
-  }, [user, locale, notify])
+  }, [wishlist, locale, notify])
 
   return <ShopContext.Provider value={{ wishlist, toast, toggleWishlist }}>{children}</ShopContext.Provider>
 }

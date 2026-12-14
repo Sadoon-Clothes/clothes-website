@@ -15,7 +15,7 @@ export default function Footer() {
       <div className="container footer-grid">
         <div><Link className="brand footer-brand" to="/"><span className="brand-mark">{storeData.store.logo}</span><span>{storeData.store.storeName}</span></Link><p>{t('footerDescription')}</p></div>
         <div><h3>{localeLabel('Explore','استكشف')}</h3><Link to="/shop">{t('newArrivals')}</Link><Link to="/shop">{t('bestSellers')}</Link><Link to="/categories">{t('shopCategory')}</Link><Link to="/deals">{t('offers')}</Link></div>
-        <div><h3>{localeLabel('Help','المساعدة')}</h3><Link to="/profile">{t('account')}</Link><Link to="/categories">{t('categories')}</Link></div>
+        <div><h3>{localeLabel('Help','المساعدة')}</h3><Link to="/wishlist">{t('wishlistTitle')}</Link><Link to="/categories">{t('categories')}</Link></div>
         <div><h3>{t('newsletter')}</h3><p>{t('newsletterText')}</p>
           {sent ? <div className="newsletter-success">{localeLabel('Thank you for subscribing.', 'شكراً لاشتراكك.')}</div> : <form className="newsletter" onSubmit={submit}><input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t('emailAddress')} aria-label={t('emailAddress')}/><button type="submit">{t('subscribe')}</button></form>}
           <div className="socials"><a href={storeData.store.socialLinks.instagram} aria-label={t('instagram')}><Camera size={18}/></a><a href={storeData.store.socialLinks.facebook} aria-label={t('facebook')}><Share2 size={18}/></a><a href={storeData.store.socialLinks.pinterest} aria-label={t('pinterest')}><Bookmark size={18}/></a></div>

@@ -1,7 +1,6 @@
 import { Heart } from 'lucide-react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useShop } from '../../context/ShopContext'
-import { useAuth } from '../../context/AuthContext'
 import { useLocale } from '../../context/LocaleContext'
 import { formatPrice } from '../../utils/formatPrice'
 import { isProductNew } from '../../utils/productDate'
@@ -9,20 +8,10 @@ import { getLocalizedContent } from '../../services/storeService'
 
 export default function ProductCard({ product }) {
   const { toggleWishlist, wishlist } = useShop()
-  const { user } = useAuth()
   const { locale, t } = useLocale()
-  const location = useLocation()
-  const navigate = useNavigate()
   const saved = wishlist.some((item) => item.id === product.id)
   const isNew = isProductNew(product)
   const copy = getLocalizedContent('products', product.slug, locale)
-  const handleWishlist = () => {
-    if (!user) {
-      navigate('/profile', { state: { returnTo: `${location.pathname}${location.search}`, wishlistProductId: product.id } })
-      return
-    }
-    toggleWishlist(product)
-  }
   const swatch = (color) => ({
     black: '#222222', white: '#ffffff', sand: '#d7c7ad', olive: '#7d8069',
     champagne: '#e1cba5', stone: '#bbb7ad', navy: '#25314a', cream: '#eee7d7',
@@ -36,7 +25,7 @@ export default function ProductCard({ product }) {
         <Link to={`/product/${product.slug}`}><img className="primary-image" src={product.images[0]} alt={product.name} loading="lazy"/></Link>
         {product.discount > 0 && <span className="sale-label">-{product.discount}%</span>}
         {isNew && <span className="new-label">{t('newLabel')}</span>}
-        <button className={`wishlist-button ${saved ? 'active' : ''}`} onClick={handleWishlist} aria-label={saved ? t('removeWishlist') : t('saveWishlist')}><Heart size={18} fill={saved ? 'currentColor' : 'none'}/></button>
+        <button className={`wishlist-button ${saved ? 'active' : ''}`} onClick={() => toggleWishlist(product)} aria-label={saved ? t('removeWishlist') : t('saveWishlist')}><Heart size={18} fill={saved ? 'currentColor' : 'none'}/></button>
       </div>
       <div className="product-info">
         <Link to={`/product/${product.slug}`}><h3>{copy.name || product.name}</h3></Link>

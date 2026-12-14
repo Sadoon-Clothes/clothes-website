@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { Heart, Menu, Moon, Search, Sun, User, X } from 'lucide-react'
+import { Heart, Menu, Moon, Search, Sun, X } from 'lucide-react'
 import { useShop } from '../../context/ShopContext'
 import { useTheme } from '../../context/ThemeContext'
 import { storeData } from '../../services/storeService'
@@ -36,7 +36,6 @@ export default function Header() {
             {theme === 'light' ? <Moon size={19}/> : <Sun size={19}/>}
           </button>
           <Link className="icon-button" to="/wishlist" aria-label={t('wishListLabel')}><Heart size={19}/>{wishlist.length > 0 && <span className="badge">{wishlist.length}</span>}</Link>
-          <Link className="icon-button desktop-only" to="/profile" aria-label={t('accountLabel')}><User size={19}/></Link>
         </div>
       </div>
       <div className="subnav-wrap">
@@ -63,7 +62,7 @@ export default function Header() {
           <Link to="/shop?sort=newest" onClick={() => setOpen(false)}>{t('newIn')}</Link>
           {['men','kids'].map((slug) => <Link key={slug} to={`/category/${slug}`} onClick={() => setOpen(false)}>{t(slug)}</Link>)}
           <Link className="sale-link" to="/deals" onClick={() => setOpen(false)}>{t('sale')}</Link>
-          <Link to="/profile" onClick={() => setOpen(false)}>{t('account')}</Link>
+          <Link to="/wishlist" onClick={() => setOpen(false)}>{t('wishlistTitle')}</Link>
         </nav>
       </div>}
     </header>

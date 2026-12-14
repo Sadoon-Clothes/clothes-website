@@ -5,7 +5,7 @@ const LocaleContext = createContext(null)
 const translations = {
   ar: {
     newIn:'الجديد', men:'رجالي', kids:'أطفال', sale:'التخفيضات', subcategories:'فئات',
-    search:'ابحث', wishlist:'قائمة الأمنيات', account:'حسابي', shopNow:'تسوق الآن',
+    search:'ابحث', wishlist:'قائمة الأمنيات', shopNow:'تسوق الآن',
     newSeason:'الموسم الجديد', viewAll:'عرض الكل', featured:'المجموعات المختارة', shopCategory:'تسوّق حسب القسم',
     newArrivals:'وصل حديثاً', bestSellers:'الأكثر مبيعاً', seasonal:'تشكيلة الموسم', offers:'العروض الخاصة',
     editorialEyebrow:'حملة سعدون', editorialTitle:'دفء وأناقة كل يوم.', editorialText:'جلاليب ودفايات بخامات مريحة، مختارة لك ولأطفالك لتناسب الأيام الباردة.',
@@ -36,24 +36,12 @@ const translations = {
     categoryNotFound:'القسم غير موجود',
     material:'الخامة', fit:'القصة', length:'الطول', care:'العناية', dimensions:'الأبعاد', closure:'الإغلاق',
     openMenu:'فتح القائمة', searchProducts:'ابحث عن المنتجات', wishListLabel:'قائمة الأمنيات',
-    accountLabel:'الحساب', showBanner:'عرض الشريحة',
+    showBanner:'عرض الشريحة',
     instagram:'إنستغرام', facebook:'فيسبوك', pinterest:'بينترست', emailAddress:'البريد الإلكتروني',
-    profile:'حسابي', personalInfo:'المعلومات الشخصية', orders:'طلباتي', addresses:'العناوين', security:'الأمان',
-    welcome:'مرحباً', accountTitle:'حساب Sadoon',
-    greetingPreference:'طريقة المخاطبة', masculine:'ذكر', feminine:'أنثى',
-    noOrders:'لا توجد طلبات حتى الآن', noOrdersNote:'ستظهر طلباتك هنا بعد إتمامها.',
-    noAddresses:'لا توجد عناوين محفوظة', noAddressesNote:'أضف عنواناً لتسهيل تجربة الشراء.',
-    firstName:'الاسم الأول', lastName:'اسم العائلة', email:'البريد الإلكتروني', phone:'الهاتف', save:'حفظ التغييرات',
-    password:'كلمة المرور', signIn:'تسجيل الدخول', createAccount:'إنشاء حساب', signOut:'تسجيل الخروج',
-    localAccountNote:'الحساب والمفضلة محفوظان على هذا الجهاز فقط. يلزم ربط خادم للمزامنة وتسجيل الدخول من أجهزة أخرى.',
-    emailExists:'هذا البريد الإلكتروني مسجل بالفعل.', emailInvalid:'أدخل بريداً إلكترونياً صحيحاً.',
-    invalidCredentials:'البريد الإلكتروني أو كلمة المرور غير صحيحة.', passwordTooShort:'يجب أن تتكون كلمة المرور من ٨ أحرف على الأقل.',
-    nameRequired:'أدخل الاسم الأول واسم العائلة.', accountNotFound:'تعذر العثور على الحساب. سجّل الدخول مرة أخرى.',
-    authError:'تعذر إكمال العملية. تحقق من البيانات وحاول مرة أخرى.', profileSaved:'تم حفظ بيانات حسابك.',
   },
   en: {
     newIn:'New In', men:'Men', kids:'Kids', sale:'Sale', subcategories:'subcategories',
-    search:'Search', wishlist:'Wishlist', account:'Account', shopNow:'Shop Now',
+    search:'Search', wishlist:'Wishlist', shopNow:'Shop Now',
     newSeason:'New Season', viewAll:'View all', featured:'Featured Collections', shopCategory:'Shop by Category',
     newArrivals:'New Arrivals', bestSellers:'Best Sellers', seasonal:'Seasonal Collection', offers:'Special Offers',
     editorialEyebrow:'The Sadoon edit', editorialTitle:'Warmth for every day.', editorialText:"Comfortable galabeyas and winter layers for you and your little ones, chosen for the colder days.",
@@ -83,27 +71,14 @@ const translations = {
     removeWishlist:'Remove from wishlist', saveWishlist:'Add to wishlist',
     categoryNotFound:'Category not found',
     openMenu:'Open menu', searchProducts:'Search products', wishListLabel:'Wishlist',
-    accountLabel:'Account', showBanner:'Show slide',
+    showBanner:'Show slide',
     instagram:'Instagram', facebook:'Facebook', pinterest:'Pinterest', emailAddress:'Email address',
     material:'Material', fit:'Fit', length:'Length', care:'Care', dimensions:'Dimensions', closure:'Closure',
-    profile:'My account', personalInfo:'Personal information', orders:'My orders', addresses:'Addresses', security:'Security',
-    welcome:'Welcome', accountTitle:'Your Sadoon account',
-    greetingPreference:'How should we address you?', masculine:'Male', feminine:'Female',
-    noOrders:'No orders yet', noOrdersNote:'When you place an order, it will appear here.',
-    noAddresses:'No saved addresses', noAddressesNote:'Add an address for a faster checkout experience.',
-    firstName:'First name', lastName:'Last name', email:'Email', phone:'Phone', save:'Save changes',
-    password:'Password', signIn:'Sign in', createAccount:'Create account', signOut:'Sign out',
-    localAccountNote:'Your account and wishlist are saved on this device only. A server is required to sync accounts across devices.',
-    emailExists:'An account with this email already exists.', emailInvalid:'Enter a valid email address.',
-    invalidCredentials:'The email or password is incorrect.', passwordTooShort:'Use a password with at least 8 characters.',
-    nameRequired:'Enter your first and last name.', accountNotFound:'Account not found. Please sign in again.',
-    authError:'Could not complete the request. Check your details and try again.', profileSaved:'Your profile has been saved.',
   }
 }
 
 export function LocaleProvider({ children }) {
   const [locale, setLocale] = useState(() => localStorage.getItem('nova-locale') === 'en' ? 'en' : 'ar')
-  const [gender, setGender] = useState(() => localStorage.getItem('nova-gender') || 'male')
   useLayoutEffect(() => {
     document.documentElement.lang = locale
     document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr'
@@ -111,14 +86,9 @@ export function LocaleProvider({ children }) {
   useEffect(() => {
     localStorage.setItem('nova-locale', locale)
   }, [locale])
-  useEffect(() => localStorage.setItem('nova-gender', gender), [gender])
   const t = (key) => {
-    if (locale === 'ar' && gender === 'female') {
-      const feminine = { search: 'ابحثي', shopNow: 'تسوقي الآن', discover: 'اكتشفي التشكيلة', subscribe: 'اشتركي' }
-      if (feminine[key]) return feminine[key]
-    }
     return translations[locale][key] || key
   }
-  return <LocaleContext.Provider value={{ locale, setLocale, gender, setGender, t }}>{children}</LocaleContext.Provider>
+  return <LocaleContext.Provider value={{ locale, setLocale, t }}>{children}</LocaleContext.Provider>
 }
 export const useLocale = () => useContext(LocaleContext)
