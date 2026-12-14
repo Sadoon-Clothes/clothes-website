@@ -3,7 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { Heart, Menu, Moon, Search, Sun, X } from 'lucide-react'
 import { useShop } from '../../context/ShopContext'
 import { useTheme } from '../../context/ThemeContext'
-import { storeData } from '../../services/storeService'
+import { getLocalizedContent, storeData } from '../../services/storeService'
 import { useLocale } from '../../context/LocaleContext'
 
 export default function Header() {
@@ -14,6 +14,15 @@ export default function Header() {
   const { wishlist } = useShop()
   const { theme, setTheme } = useTheme()
   const navigate = useNavigate()
+  const categories = storeData.categories.filter((category) =>
+    category
+    && typeof category.name === 'string'
+    && category.name.trim()
+    && typeof category.slug === 'string'
+    && category.slug.trim(),
+  )
+  const categoryName = (category) =>
+    getLocalizedContent('categories', category.slug, locale).name || category.name
   const submitSearch = (event) => {
     event.preventDefault()
     navigate(`/shop${query.trim() ? `?search=${encodeURIComponent(query.trim())}` : ''}`)
@@ -43,7 +52,8 @@ export default function Header() {
           <button className="subnav-menu" onClick={() => setOpen(true)}><Menu size={16}/> {locale === 'ar' ? 'جميع الأقسام' : 'All'}</button>
           <NavLink to="/" end>{t('home')}</NavLink>
           <NavLink to="/shop?sort=newest">{t('newIn')}</NavLink>
-          {['men','kids'].map((slug) => <NavLink key={slug} to={`/category/${slug}`}>{t(slug)}</NavLink>)}
+          {categories.slice(0, 2).map((category) => <NavLink key={category.id} to={`/category/${category.slug}`}>{categoryName(category)}</NavLink>)}
+          <NavLink to="/categories">{t('categories')}</NavLink>
           <NavLink className="sale-link" to="/deals">{t('sale')}</NavLink>
         </nav>
       </div>
@@ -60,7 +70,8 @@ export default function Header() {
         <nav>
           <Link to="/" onClick={() => setOpen(false)}>{t('home')}</Link>
           <Link to="/shop?sort=newest" onClick={() => setOpen(false)}>{t('newIn')}</Link>
-          {['men','kids'].map((slug) => <Link key={slug} to={`/category/${slug}`} onClick={() => setOpen(false)}>{t(slug)}</Link>)}
+          <Link to="/categories" onClick={() => setOpen(false)}>{t('categories')}</Link>
+          {categories.map((category) => <Link key={category.id} to={`/category/${category.slug}`} onClick={() => setOpen(false)}>{categoryName(category)}</Link>)}
           <Link className="sale-link" to="/deals" onClick={() => setOpen(false)}>{t('sale')}</Link>
           <Link to="/wishlist" onClick={() => setOpen(false)}>{t('wishlistTitle')}</Link>
         </nav>

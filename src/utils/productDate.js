@@ -8,6 +8,7 @@ export function getProductCreatedAt(product) {
 }
 
 export function isProductNew(product, now = Date.now()) {
+  if (typeof product?.isNew === 'boolean') return product.isNew
   const createdAt = getProductCreatedAt(product)
   const age = now - createdAt
   return createdAt > 0 && age >= 0 && age < NEW_PRODUCT_DAYS * DAY_IN_MS

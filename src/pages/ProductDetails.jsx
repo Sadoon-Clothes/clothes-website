@@ -8,12 +8,42 @@ import { useShop } from '../context/ShopContext'
 import { useLocale } from '../context/LocaleContext'
 import { formatPrice } from '../utils/formatPrice'
 
+function getProductImages(product) {
+  const colorImages = Object.values(product?.colorImages || {})
+  return [...new Set([...(product?.images || []), ...colorImages])]
+    .filter((image) => typeof image === 'string' && image.length > 0)
+}
+
+function getInitialSelection(product) {
+  const color = product?.variants?.colors?.[0] || ''
+  const colorImage = product?.colorImages?.[color]
+  const imageIndex = getProductImages(product).indexOf(colorImage)
+  return {
+    productId: product?.id ?? null,
+    image: Math.max(0, imageIndex),
+    color,
+  }
+}
+
 export default function ProductDetails() {
   const { slug } = useParams()
   const product = storeData.products.find((item) => item.slug === slug)
-  const [image, setImage] = useState(0)
+  const productImages = getProductImages(product)
+  const productId = product?.id ?? null
+  const [selection, setSelection] = useState(() => getInitialSelection(product))
+  const activeSelection = selection.productId === productId
+    ? selection
+    : getInitialSelection(product)
+  const image = activeSelection.image
+  const color = activeSelection.color
+  const updateSelection = (changes) => setSelection((current) => ({
+    ...(current.productId === productId ? current : getInitialSelection(product)),
+    ...changes,
+    productId,
+  }))
+  const setImage = (value) => updateSelection({ image: value })
+  const setColor = (value) => updateSelection({ color: value })
   const [size, setSize] = useState('')
-  const [color, setColor] = useState('')
   const [guide, setGuide] = useState(false)
   const [reviewList, setReviewList] = useState(() => storeData.reviews.filter((review) => review.productId === product?.id))
   const [reviewForm, setReviewForm] = useState({ name: '', email: '', title: '', comment: '', rating: 5 })
@@ -51,19 +81,26 @@ export default function ProductDetails() {
     : [['XS','82–86','64–68'],['S','87–92','69–74'],['M','93–98','75–80'],['L','99–104','81–86'],['XL','105–112','87–94'],['XXL','113–120','95–102']]
   const categoryCopy = getLocalizedContent('categories', category.slug, locale)
   const colorNames = { Black: 'أسود', White: 'أبيض', Sand: 'رملي', Olive: 'زيتوني', Champagne: 'شمبانيا', Stone: 'حجري', Navy: 'كحلي', Cream: 'كريمي', Charcoal: 'فحمي', Rose: 'وردي', Gold: 'ذهبي', Silver: 'فضي', Espresso: 'بني داكن', Tan: 'جملي', Bone: 'عاجي' }
+  const colorSwatches = {
+    black: '#222222', white: '#ffffff', sand: '#d7c7ad', olive: '#7d8069',
+    champagne: '#e1cba5', stone: '#bbb7ad', navy: '#25314a', cream: '#eee7d7',
+    charcoal: '#444744', rose: '#c88f91', 'mid wash': '#627c91',
+    'light wash': '#a7b9c5', bone: '#e7e0d2', espresso: '#493b32',
+    tan: '#b88e64', gold: '#b69a5b', silver: '#b9bec4',
+  }
   const displayColor = (value) => locale === 'ar' ? colorNames[value] || value : value
   const specificationLabels = { Material: t('material'), Fit: t('fit'), Length: t('length'), Care: t('care'), Dimensions: t('dimensions'), Closure: t('closure') }
   return <main className="container product-page">
     <nav className="breadcrumbs"><Link to="/">{t('home')}</Link><span>/</span><Link to={`/category/${category.slug}`}>{categoryCopy.name || category.name}</Link><span>/</span><Link to={`/category/${category.slug}/${subcategory.slug}`}>{subcategoryCopy.name || subcategory.name}</Link><span>/</span><span>{copy.name || product.name}</span></nav>
     <div className="product-detail-layout">
-      <div className="gallery"><div className="gallery-thumbs">{product.images.map((src, index) => <button key={src} className={image === index ? 'active' : ''} onClick={() => setImage(index)}><img src={src} alt={`${copy.name || product.name} ${index + 1}`}/></button>)}</div><div className="gallery-main"><img src={product.images[image]} alt={copy.name || product.name}/></div></div>
+      <div className="gallery"><div className="gallery-thumbs">{productImages.map((src, index) => <button key={src} className={image === index ? 'active' : ''} onClick={() => setImage(index)}><img src={src} alt={`${copy.name || product.name} ${index + 1}`}/></button>)}</div><div className="gallery-main"><img src={productImages[image] || productImages[0] || ''} alt={copy.name || product.name}/></div></div>
       <div className="product-detail-copy">
         <p className="eyebrow">{categoryCopy.name || category.name}</p><h1>{copy.name || product.name}</h1>
         <div className="detail-rating"><RatingStars rating={product.rating}/><span>{product.rating} ({product.reviewCount} {t('reviewCount')})</span></div>
         <div className="detail-price"><strong>{formatPrice(product.price, locale)}</strong>{product.originalPrice > product.price && <><span>{formatPrice(product.originalPrice, locale)}</span><b>-{product.discount}%</b></>}</div>
         <p className="detail-description">{copy.description || product.description}</p>
         {sizeOptions.length > 0 && <div className="variant-block"><div className="variant-head"><strong>{t('size')}</strong><button onClick={() => setGuide(true)}>{t('sizeGuide')}</button></div><div className="variant-options">{sizeOptions.map((value) => <button key={value} className={size === value ? 'active' : ''} onClick={() => setSize(value)}>{value}</button>)}</div></div>}
-        {product.variants?.colors && <div className="variant-block"><div className="variant-head"><strong>{t('color')}</strong><span>{displayColor(color || product.variants.colors[0])}</span></div><div className="color-options">{product.variants.colors.map((value) => <button key={value} className={color === value ? 'active' : ''} onClick={() => setColor(value)} title={displayColor(value)} aria-label={displayColor(value)} style={{ '--swatch': value.toLowerCase() === 'black' ? '#222' : value.toLowerCase() === 'white' ? '#fff' : value.toLowerCase() === 'sand' ? '#d7c7ad' : value.toLowerCase() === 'cream' ? '#eee7d7' : value.toLowerCase() === 'navy' ? '#25314a' : value.toLowerCase() === 'gold' ? '#b69a5b' : value.toLowerCase() === 'silver' ? '#aaa' : '#7d8069' }}/>)}</div></div>}
+        {product.variants?.colors && <div className="variant-block"><div className="variant-head"><strong>{t('color')}</strong><span>{displayColor(color || product.variants.colors[0])}</span></div><div className="color-options">{product.variants.colors.map((value) => <button key={value} className={color === value ? 'active' : ''} onClick={() => { setColor(value); const colorImageIndex = productImages.indexOf(product.colorImages?.[value]); if (colorImageIndex >= 0) setImage(colorImageIndex) }} title={displayColor(value)} aria-label={displayColor(value)} style={{ '--swatch': colorSwatches[value.toLowerCase()] || '#a5a89e' }}/>)}</div></div>}
         <button className={`save-product-button ${saved ? 'active' : ''}`} onClick={() => toggleWishlist(product)}><Heart size={18} fill={saved ? 'currentColor' : 'none'}/>{saved ? t('removeWishlist') : t('saveWishlist')}</button>
       </div>
     </div>
