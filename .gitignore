@@ -24,7 +24,6 @@ dist-ssr
 /converter/
 /converter/*
 /src/data/*
-!/src/data/storeData.example.json
 
 # Editor directories and files
 .vscode/*

@@ -15,9 +15,9 @@ The React Compiler is not enabled on this template because of its impact on dev 
 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
 
-## Local store data
+## Store data
 
-The working catalog is `src/data/storeData.json` and is intentionally excluded from Git. If it is not present, copy `src/data/storeData.example.json` to that path and fill in the store's catalog.
+The store catalog is maintained in the public [Sadoon-Data-Content repository](https://github.com/Sadoon-Clothes/Sadoon-Data-Content) as `storeData.json`. The website loads it from GitHub when the app starts. Keep customer, order, and other private information out of this repository.
 
 Products use an ISO `createdAt` timestamp. The "New" badge is shown for 30 days after that date. Products created through `productService.create()` receive the timestamp automatically.
 
