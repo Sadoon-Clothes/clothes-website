@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BadgeCheck, LayoutGrid, Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ProductCard from '../components/products/ProductCard'
 import { getLocalizedContent, storeData } from '../services/storeService'
@@ -32,6 +32,8 @@ export default function Home() {
   const bannerCopy = banner
     ? getLocalizedContent('banners', String(banner.id), locale)
     : {}
+  const fallbackHeroImage = categories.find((category) => category.image)?.image
+    || 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1800&q=88'
   const newArrivals = storeData.products.filter((product) => isProductNew(product)).sort((a,b) => getProductCreatedAt(b)-getProductCreatedAt(a)).slice(0,4)
   const bestSellers = storeData.products.filter((product) => product.isBestSeller)
   return (
@@ -47,23 +49,32 @@ export default function Home() {
           {banners.length > 1 && <div className="hero-dots">{banners.map((item, index) => <button key={item.id} className={index === bannerIndex % banners.length ? 'active' : ''} onClick={() => setBannerIndex(index)} aria-label={`${t('showBanner')} ${index + 1}`}/>)}</div>}
         </section>
       ) : (
-        <section className="section container">
-          <div className="empty-state" role="status">
-            <h2>{locale === 'ar' ? 'المتجر جاهز للبداية' : 'Your store is ready to get started'}</h2>
-            <p>{locale === 'ar' ? 'أضف أول بنر من تطبيق الإدارة وسيظهر هنا تلقائياً.' : 'Add your first banner in the manager app and it will appear here.'}</p>
+        <section className="hero-banner home-hero-fallback" style={{ backgroundImage: `linear-gradient(90deg, rgba(18,25,26,.82), rgba(18,25,26,.12)), url("${fallbackHeroImage}")` }}>
+          <div className="container hero-content">
+            <p className="eyebrow">{locale === 'ar' ? 'سعدون · أناقة بطابع أصيل' : 'Sadoon · Everyday heritage'}</p>
+            <h1>{locale === 'ar' ? 'راحة تليق بيومك' : 'Comfort made for your day'}</h1>
+            <p className="hero-subtitle">{locale === 'ar' ? 'اكتشف جلاليب وقطعًا مختارة تجمع بين الراحة والتفاصيل الجميلة.' : 'Explore carefully selected pieces made for comfort and effortless style.'}</p>
+            <div className="hero-actions">
+              <Link className="button button-light" to="/categories">{locale === 'ar' ? 'تسوق الأقسام' : 'Shop categories'} <ArrowLeft size={16}/></Link>
+              <Link className="text-link light" to="/shop">{t('viewAllProducts')}</Link>
+            </div>
           </div>
         </section>
       )}
+      <section className="store-benefits container" aria-label={locale === 'ar' ? 'مميزات المتجر' : 'Store highlights'}>
+        <div><span><LayoutGrid size={19}/></span><p><strong>{locale === 'ar' ? 'أقسام سهلة' : 'Easy browsing'}</strong><small>{locale === 'ar' ? 'وصل للقطعة المناسبة بسرعة' : 'Find what you are looking for'}</small></p></div>
+        <div><span><BadgeCheck size={19}/></span><p><strong>{locale === 'ar' ? 'اختيارات منتقاة' : 'Handpicked styles'}</strong><small>{locale === 'ar' ? 'قطع عملية لكل يوم' : 'Comfortable everyday pieces'}</small></p></div>
+        <div><span><Sparkles size={19}/></span><p><strong>{locale === 'ar' ? 'تفاصيل تفرق' : 'Made for the details'}</strong><small>{locale === 'ar' ? 'شوف الصور والمعلومات قبل الاختيار' : 'Explore photos and product details'}</small></p></div>
+      </section>
       {categories.length > 0 && <>
-        <section className="quick-categories container" aria-label={t('shopCategory')}>
-          {categories.map((category) => { const copy = getLocalizedContent('categories', category.slug, locale); return <Link key={category.id} to={`/category/${category.slug}`}>{category.image && <img src={category.image} alt={copy.name || category.name} style={{ objectPosition: category.imagePosition }}/>}<strong>{copy.name || category.name}</strong></Link> })}
-        </section>
         <section className="section container">
-          <div className="section-head"><div><p className="eyebrow">{t('featured')}</p><h2>{t('shopCategory')}</h2></div><Link className="text-link" to="/categories">{t('viewAll')} <ArrowRight size={16}/></Link></div>
+          <div className="section-head"><div><p className="eyebrow">{locale === 'ar' ? 'اختار اللي يناسبك' : 'Find your fit'}</p><h2>{t('shopCategory')}</h2></div><Link className="text-link" to="/categories">{t('viewAll')} <ArrowRight size={16}/></Link></div>
           <div className="category-grid">{categories.map((category) => {
             const count = storeData.products.filter((product) => product.categoryId === category.id).length
             const copy = getLocalizedContent('categories', category.slug, locale)
-            return <Link className="category-card" key={category.id} to={`/category/${category.slug}`}>{category.image && <img src={category.image} alt={copy.name || category.name} loading="lazy" style={{ objectPosition: category.imagePosition }}/>}<div><h3>{copy.name || category.name}</h3><span>{count} {t('products')}</span></div></Link>
+            return <Link className="category-card" key={category.id} to={`/category/${category.slug}`}>
+              {category.image && <img src={category.image} alt={copy.name || category.name} loading="lazy" style={{ objectPosition: category.imagePosition }}/>}<div className="category-card-copy"><span className="category-count">{count} {t('products')}</span><h3>{copy.name || category.name}</h3><span className="category-card-link">{locale === 'ar' ? 'تسوق القسم' : 'Shop collection'} <ArrowLeft size={15}/></span></div>
+            </Link>
           })}</div>
         </section>
       </>}
