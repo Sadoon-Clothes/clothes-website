@@ -7,6 +7,7 @@ import { getLocalizedContent, storeData } from '../services/storeService'
 import { useLocale } from '../context/LocaleContext'
 import { formatPrice } from '../utils/formatPrice'
 import { getProductCreatedAt } from '../utils/productDate'
+import { getProductColorLabel, getProductColorSwatch, getProductStartingPrice } from '../utils/productColors'
 
 export default function Shop() {
   const [params, setParams] = useSearchParams()
@@ -25,13 +26,16 @@ export default function Shop() {
   const sizeOptions = [...new Set(storeData.products
     .filter((product) => !category || product.categoryId === Number(category))
     .flatMap((product) => product.variants?.sizes || []))]
+  const colorOptions = [...new Set(storeData.products
+    .filter((product) => !category || product.categoryId === Number(category))
+    .flatMap((product) => product.variants?.colors || []))]
   const products = useMemo(() => {
     let result = storeData.products.filter((product) => {
       const localizedName = getLocalizedContent('products', product.slug, locale).name || product.name
-      return (!category || product.categoryId === Number(category)) && (!search || `${product.name} ${localizedName}`.toLowerCase().includes(search.toLowerCase())) && product.price <= maxPrice && (!rating || product.rating >= rating) && (!discount || product.discount > 0) && (!available || product.stock > 0) && (!sizeFilter || product.variants?.sizes?.includes(sizeFilter)) && (!colorFilter || product.variants?.colors?.includes(colorFilter)) && (!brandFilter || (product.brand || 'Sadoon') === brandFilter)
+      return (!category || product.categoryId === Number(category)) && (!search || `${product.name} ${localizedName}`.toLowerCase().includes(search.toLowerCase())) && getProductStartingPrice(product) <= maxPrice && (!rating || product.rating >= rating) && (!discount || product.discount > 0) && (!available || product.stock > 0) && (!sizeFilter || product.variants?.sizes?.includes(sizeFilter)) && (!colorFilter || product.variants?.colors?.includes(colorFilter)) && (!brandFilter || (product.brand || 'Sadoon') === brandFilter)
     })
-    if (sort === 'price-low') result.sort((a,b) => a.price-b.price)
-    if (sort === 'price-high') result.sort((a,b) => b.price-a.price)
+    if (sort === 'price-low') result.sort((a,b) => getProductStartingPrice(a)-getProductStartingPrice(b))
+    if (sort === 'price-high') result.sort((a,b) => getProductStartingPrice(b)-getProductStartingPrice(a))
     if (sort === 'rating') result.sort((a,b) => b.rating-a.rating)
     if (sort === 'best-selling') result.sort((a,b) => b.reviewCount-a.reviewCount)
     if (sort === 'newest') result.sort((a,b) => getProductCreatedAt(b)-getProductCreatedAt(a))
@@ -43,7 +47,10 @@ export default function Shop() {
     <label className="filter-block"><span>{t('search')}</span><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('searchProduct')}/></label>
     <div className="filter-block"><span>{t('shopCategory')}</span>{storeData.categories.map((item) => <label className="check-row" key={item.id}><input type="radio" name="category" checked={category === String(item.id)} onChange={() => { setCategory(String(item.id)); setSizeFilter('') }}/>{getLocalizedContent('categories', item.slug, locale).name || item.name}</label>)}</div>
     <div className="filter-block"><span>{t('size')}</span><div className="size-filter">{sizeOptions.map((value) => <button type="button" key={value} className={sizeFilter === value ? 'active' : ''} onClick={() => setSizeFilter(sizeFilter === value ? '' : value)}>{value}</button>)}</div></div>
-    <div className="filter-block"><span>{t('color')}</span><div className="color-filter">{['Black','White','Sand','Cream','Navy','Olive','Stone'].map((value) => <button type="button" key={value} className={colorFilter === value ? 'active' : ''} onClick={() => setColorFilter(colorFilter === value ? '' : value)} title={locale === 'ar' ? ({Black:'أسود',White:'أبيض',Sand:'رملي',Cream:'كريمي',Navy:'كحلي',Olive:'زيتوني',Stone:'حجري'}[value]) : value} aria-label={locale === 'ar' ? ({Black:'أسود',White:'أبيض',Sand:'رملي',Cream:'كريمي',Navy:'كحلي',Olive:'زيتوني',Stone:'حجري'}[value]) : value}/>)}</div></div>
+    {colorOptions.length > 0 && <div className="filter-block"><span>{t('color')}</span><div className="color-filter">{colorOptions.map((value) => {
+      const label = getProductColorLabel(value, locale)
+      return <button type="button" key={value} className={colorFilter === value ? 'active' : ''} onClick={() => setColorFilter(colorFilter === value ? '' : value)} title={label} aria-label={label} style={{ '--swatch': getProductColorSwatch(value) }}/>
+    })}</div></div>}
     <label className="filter-block"><span>{t('price')} · {formatPrice(maxPrice, locale)}</span><input type="range" min="500" max="5000" step="100" value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))}/></label>
     <div className="filter-block"><span>{t('brand')}</span>{storeData.brands.map((brand) => <label className="check-row" key={brand}><input type="radio" name="brand" checked={brandFilter === brand} onChange={() => setBrandFilter(brand)}/>{brand}</label>)}</div>
     <div className="filter-block"><span>{t('rating')}</span>{[4,3].map((value) => <label className="check-row" key={value}><input type="radio" name="rating" checked={rating === value} onChange={() => setRating(value)}/>{value}+ stars</label>)}</div>

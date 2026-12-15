@@ -7,6 +7,7 @@ import { getLocalizedContent, reviewService, storeData } from '../services/store
 import { useShop } from '../context/ShopContext'
 import { useLocale } from '../context/LocaleContext'
 import { formatPrice } from '../utils/formatPrice'
+import { getProductColorLabel, getProductColorSwatch } from '../utils/productColors'
 
 function getProductImages(product) {
   const colorImages = Object.values(product?.colorImages || {})
@@ -80,15 +81,16 @@ export default function ProductDetails() {
     ? [['2-3', '92-98', '52-54'], ['4-5', '104-110', '54-56'], ['6-7', '116-122', '58-60'], ['8-9', '128-134', '62-66'], ['10-12', '140-152', '68-74']]
     : [['XS','82–86','64–68'],['S','87–92','69–74'],['M','93–98','75–80'],['L','99–104','81–86'],['XL','105–112','87–94'],['XXL','113–120','95–102']]
   const categoryCopy = getLocalizedContent('categories', category.slug, locale)
-  const colorNames = { Black: 'أسود', White: 'أبيض', Sand: 'رملي', Olive: 'زيتوني', Champagne: 'شمبانيا', Stone: 'حجري', Navy: 'كحلي', Cream: 'كريمي', Charcoal: 'فحمي', Rose: 'وردي', Gold: 'ذهبي', Silver: 'فضي', Espresso: 'بني داكن', Tan: 'جملي', Bone: 'عاجي' }
-  const colorSwatches = {
-    black: '#222222', white: '#ffffff', sand: '#d7c7ad', olive: '#7d8069',
-    champagne: '#e1cba5', stone: '#bbb7ad', navy: '#25314a', cream: '#eee7d7',
-    charcoal: '#444744', rose: '#c88f91', 'mid wash': '#627c91',
-    'light wash': '#a7b9c5', bone: '#e7e0d2', espresso: '#493b32',
-    tan: '#b88e64', gold: '#b69a5b', silver: '#b9bec4',
-  }
-  const displayColor = (value) => locale === 'ar' ? colorNames[value] || value : value
+  const displayColor = (value) => getProductColorLabel(value, locale)
+  const variantPrice = size ? Number(product.sizePrices?.[size]) : NaN
+  const currentPrice = Number.isFinite(variantPrice) ? variantPrice : Number(product.price)
+  const hasVariantPrice = Number.isFinite(variantPrice) && variantPrice !== Number(product.price)
+  const currentOriginalPrice = hasVariantPrice
+    ? Number(product.sizeOriginalPrices?.[size] ?? currentPrice)
+    : Number(product.originalPrice)
+  const currentDiscount = currentOriginalPrice > currentPrice
+    ? Math.round((currentOriginalPrice - currentPrice) / currentOriginalPrice * 100)
+    : 0
   const specificationLabels = { Material: t('material'), Fit: t('fit'), Length: t('length'), Care: t('care'), Dimensions: t('dimensions'), Closure: t('closure') }
   return <main className="container product-page">
     <nav className="breadcrumbs"><Link to="/">{t('home')}</Link><span>/</span><Link to={`/category/${category.slug}`}>{categoryCopy.name || category.name}</Link><span>/</span><Link to={`/category/${category.slug}/${subcategory.slug}`}>{subcategoryCopy.name || subcategory.name}</Link><span>/</span><span>{copy.name || product.name}</span></nav>
@@ -97,10 +99,10 @@ export default function ProductDetails() {
       <div className="product-detail-copy">
         <p className="eyebrow">{categoryCopy.name || category.name}</p><h1>{copy.name || product.name}</h1>
         <div className="detail-rating"><RatingStars rating={product.rating}/><span>{product.rating} ({product.reviewCount} {t('reviewCount')})</span></div>
-        <div className="detail-price"><strong>{formatPrice(product.price, locale)}</strong>{product.originalPrice > product.price && <><span>{formatPrice(product.originalPrice, locale)}</span><b>-{product.discount}%</b></>}</div>
+        <div className="detail-price"><strong>{formatPrice(currentPrice, locale)}</strong>{currentOriginalPrice > currentPrice && <><span>{formatPrice(currentOriginalPrice, locale)}</span><b>-{currentDiscount}%</b></>}</div>
         <p className="detail-description">{copy.description || product.description}</p>
-        {sizeOptions.length > 0 && <div className="variant-block"><div className="variant-head"><strong>{t('size')}</strong><button onClick={() => setGuide(true)}>{t('sizeGuide')}</button></div><div className="variant-options">{sizeOptions.map((value) => <button key={value} className={size === value ? 'active' : ''} onClick={() => setSize(value)}>{value}</button>)}</div></div>}
-        {product.variants?.colors && <div className="variant-block"><div className="variant-head"><strong>{t('color')}</strong><span>{displayColor(color || product.variants.colors[0])}</span></div><div className="color-options">{product.variants.colors.map((value) => <button key={value} className={color === value ? 'active' : ''} onClick={() => { setColor(value); const colorImageIndex = productImages.indexOf(product.colorImages?.[value]); if (colorImageIndex >= 0) setImage(colorImageIndex) }} title={displayColor(value)} aria-label={displayColor(value)} style={{ '--swatch': colorSwatches[value.toLowerCase()] || '#a5a89e' }}/>)}</div></div>}
+        {sizeOptions.length > 0 && <div className="variant-block"><div className="variant-head"><strong>{t('size')}</strong><button onClick={() => setGuide(true)}>{t('sizeGuide')}</button></div><div className="variant-options size-price-options">{sizeOptions.map((value) => <button key={value} className={size === value ? 'active' : ''} onClick={() => setSize(value)}><span>{value}</span><small>{formatPrice(Number(product.sizePrices?.[value] ?? product.price), locale)}</small></button>)}</div></div>}
+        {product.variants?.colors && <div className="variant-block"><div className="variant-head"><strong>{t('color')}</strong><span>{displayColor(color || product.variants.colors[0])}</span></div><div className="color-options">{product.variants.colors.map((value) => <button key={value} className={color === value ? 'active' : ''} onClick={() => { setColor(value); const colorImageIndex = productImages.indexOf(product.colorImages?.[value]); if (colorImageIndex >= 0) setImage(colorImageIndex) }} title={displayColor(value)} aria-label={displayColor(value)} style={{ '--swatch': getProductColorSwatch(value), ...(product.colorImages?.[value] ? { backgroundImage: `url("${product.colorImages[value]}")` } : {}) }}/>)}</div></div>}
         <button className={`save-product-button ${saved ? 'active' : ''}`} onClick={() => toggleWishlist(product)}><Heart size={18} fill={saved ? 'currentColor' : 'none'}/>{saved ? t('removeWishlist') : t('saveWishlist')}</button>
       </div>
     </div>

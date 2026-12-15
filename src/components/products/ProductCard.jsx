@@ -6,6 +6,7 @@ import { useLocale } from '../../context/LocaleContext'
 import { formatPrice } from '../../utils/formatPrice'
 import { isProductNew } from '../../utils/productDate'
 import { getLocalizedContent, storeData } from '../../services/storeService'
+import { getProductColorSwatch, getProductStartingPrice } from '../../utils/productColors'
 
 export default function ProductCard({ product }) {
   const [imageFailed, setImageFailed] = useState(false)
@@ -17,13 +18,8 @@ export default function ProductCard({ product }) {
   const category = storeData.categories.find((item) => item.id === product.categoryId)
   const categoryCopy = category ? getLocalizedContent('categories', category.slug, locale) : {}
   const image = product.images?.find((item) => typeof item === 'string' && item.trim())
-  const swatch = (color) => ({
-    black: '#222222', white: '#ffffff', sand: '#d7c7ad', olive: '#7d8069',
-    champagne: '#e1cba5', stone: '#bbb7ad', navy: '#25314a', cream: '#eee7d7',
-    charcoal: '#444744', rose: '#c88f91', 'mid wash': '#627c91',
-    'light wash': '#a7b9c5', bone: '#e7e0d2', espresso: '#493b32',
-    tan: '#b88e64', gold: '#b69a5b', silver: '#b9bec4',
-  }[color.toLowerCase()] || '#a5a89e')
+  const startingPrice = getProductStartingPrice(product)
+  const hasSizePrices = Object.values(product.sizePrices || {}).some((price) => Number(price) !== Number(product.price))
   return (
     <article className="product-card">
       <div className="product-image-wrap">
@@ -39,8 +35,8 @@ export default function ProductCard({ product }) {
       <div className="product-info">
         {category && <span className="product-category-label">{categoryCopy.name || category.name}</span>}
         <Link to={`/product/${product.slug}`}><h3>{copy.name || product.name}</h3></Link>
-        <div className="product-meta"><span className="price">{formatPrice(product.price, locale)}</span>{product.originalPrice > product.price && <span className="old-price">{formatPrice(product.originalPrice, locale)}</span>}<span className="rating"><span aria-hidden="true">★</span> {Number(product.rating || 0).toFixed(1)}</span></div>
-        {product.variants?.colors && <div className="product-colors">{product.variants.colors.slice(0,4).map((color) => <span key={color} title={color} style={{ backgroundColor: swatch(color) }}/>)}</div>}
+        <div className="product-meta"><span className="price">{hasSizePrices && <small className="price-from">{locale === 'ar' ? 'من ' : 'From '}</small>}{formatPrice(startingPrice, locale)}</span>{!hasSizePrices && product.originalPrice > startingPrice && <span className="old-price">{formatPrice(product.originalPrice, locale)}</span>}<span className="rating"><span aria-hidden="true">★</span> {Number(product.rating || 0).toFixed(1)}</span></div>
+        {product.variants?.colors && <div className="product-colors">{product.variants.colors.slice(0,4).map((color) => <span key={color} title={color} style={{ backgroundColor: getProductColorSwatch(color), ...(product.colorImages?.[color] ? { backgroundImage: `url("${product.colorImages[color]}")` } : {}) }}/>)}</div>}
         <Link className="product-view-link" to={`/product/${product.slug}`}>{locale === 'ar' ? 'عرض التفاصيل' : 'View details'} <ArrowLeft size={15}/></Link>
       </div>
     </article>
