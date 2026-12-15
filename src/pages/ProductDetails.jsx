@@ -74,7 +74,11 @@ export default function ProductDetails() {
   const category = storeData.categories.find((item) => item.id === product.categoryId)
   const subcategory = storeData.subcategories.find((item) => item.id === product.subcategoryId)
   const subcategoryCopy = getLocalizedContent('subcategories', subcategory?.id, locale)
-  const relatedProducts = storeData.products.filter((item) => item.subcategoryId === product.subcategoryId && item.id !== product.id)
+  const relatedProducts = storeData.products.filter((item) => item.id !== product.id && (
+    product.subcategoryId
+      ? item.subcategoryId === product.subcategoryId
+      : item.categoryId === product.categoryId && !item.subcategoryId
+  ))
   const isKids = category?.slug === 'kids'
   const sizeOptions = product.variants?.sizes || []
   const sizeGuideRows = isKids
@@ -93,7 +97,7 @@ export default function ProductDetails() {
     : 0
   const specificationLabels = { Material: t('material'), Fit: t('fit'), Length: t('length'), Care: t('care'), Dimensions: t('dimensions'), Closure: t('closure') }
   return <main className="container product-page">
-    <nav className="breadcrumbs"><Link to="/">{t('home')}</Link><span>/</span><Link to={`/category/${category.slug}`}>{categoryCopy.name || category.name}</Link><span>/</span><Link to={`/category/${category.slug}/${subcategory.slug}`}>{subcategoryCopy.name || subcategory.name}</Link><span>/</span><span>{copy.name || product.name}</span></nav>
+    <nav className="breadcrumbs"><Link to="/">{t('home')}</Link><span>/</span><Link to={`/category/${category.slug}`}>{categoryCopy.name || category.name}</Link>{subcategory && <><span>/</span><Link to={`/category/${category.slug}/${subcategory.slug}`}>{subcategoryCopy.name || subcategory.name}</Link></>}<span>/</span><span>{copy.name || product.name}</span></nav>
     <div className="product-detail-layout">
       <div className="gallery"><div className="gallery-thumbs">{productImages.map((src, index) => <button key={src} className={image === index ? 'active' : ''} onClick={() => setImage(index)}><img src={src} alt={`${copy.name || product.name} ${index + 1}`}/></button>)}</div><div className="gallery-main"><img src={productImages[image] || productImages[0] || ''} alt={copy.name || product.name}/></div></div>
       <div className="product-detail-copy">
