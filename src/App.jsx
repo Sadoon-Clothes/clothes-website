@@ -1,4 +1,6 @@
+import { useLayoutEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import Header from './components/layout/Header'
 import Footer from './components/layout/Footer'
 import { ShopProvider, useShop } from './context/ShopContext'
@@ -18,12 +20,27 @@ function Toast() {
   return toast ? <div className="toast" role="status">{toast}</div> : null
 }
 
+function ScrollToTop() {
+  const { pathname, search, hash } = useLocation()
+
+  useLayoutEffect(() => {
+    if (hash) {
+      document.querySelector(hash)?.scrollIntoView({ block: 'start' })
+      return
+    }
+    window.scrollTo(0, 0)
+  }, [pathname, search, hash])
+
+  return null
+}
+
 export default function App() {
   return (
     <LocaleProvider>
     <ThemeProvider>
         <ShopProvider>
           <BrowserRouter>
+          <ScrollToTop />
           <Header />
           <Routes>
             <Route path="/" element={<Home />} />
