@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, BadgeCheck, LayoutGrid, Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ProductCard from '../components/products/ProductCard'
@@ -9,6 +9,8 @@ import { getProductCreatedAt, isProductNew } from '../utils/productDate'
 export default function Home() {
   const { locale, t } = useLocale()
   const [bannerIndex, setBannerIndex] = useState(0)
+  const [featuredCategory, setFeaturedCategory] = useState('all')
+  const productShelfRef = useRef(null)
   const banners = storeData.banners.filter((banner) =>
     banner?.active === true
     && ((typeof banner.title === 'string' && banner.title.trim())
@@ -36,6 +38,16 @@ export default function Home() {
     || 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1800&q=88'
   const newArrivals = storeData.products.filter((product) => isProductNew(product)).sort((a,b) => getProductCreatedAt(b)-getProductCreatedAt(a)).slice(0,4)
   const bestSellers = storeData.products.filter((product) => product.isBestSeller)
+  const productShelfSource = [...storeData.products].sort((first, second) =>
+    Number(Boolean(second.isFeatured || second.isBestSeller))
+      - Number(Boolean(first.isFeatured || first.isBestSeller)),
+  )
+  const shelfProducts = productShelfSource
+    .filter((product) => featuredCategory === 'all' || String(product.categoryId) === featuredCategory)
+    .slice(0, 12)
+  const scrollProductShelf = (distance) => {
+    productShelfRef.current?.scrollBy({ left: distance, behavior: 'smooth' })
+  }
   return (
     <main>
       {banner ? (
@@ -61,6 +73,34 @@ export default function Home() {
           </div>
         </section>
       )}
+      {storeData.products.length > 0 && <section className="featured-shelf container">
+        <div className="featured-shelf-heading">
+          <div>
+            <p className="eyebrow">{locale === 'ar' ? 'اختيارات سعدون' : 'The Sadoon edit'}</p>
+            <h2>{locale === 'ar' ? 'ابدأ من هنا' : 'Start exploring'}</h2>
+            <p className="featured-shelf-subtitle">{locale === 'ar' ? 'قطع مختارة تقدر تتصفحها بسرعة' : 'A few favorites to get you started'}</p>
+          </div>
+          <div className="featured-shelf-actions">
+            <Link className="text-link" to={featuredCategory === 'all' ? '/shop' : `/shop?category=${featuredCategory}`}>
+              {locale === 'ar' ? 'شوف كل المنتجات' : 'See all'} <ArrowRight size={16}/>
+            </Link>
+            <div className="shelf-arrows" dir="ltr">
+              <button type="button" onClick={() => scrollProductShelf(locale === 'ar' ? 310 : -310)} aria-label={locale === 'ar' ? 'المنتجات السابقة' : 'Previous products'}><ArrowRight size={18}/></button>
+              <button type="button" onClick={() => scrollProductShelf(locale === 'ar' ? -310 : 310)} aria-label={locale === 'ar' ? 'المزيد من المنتجات' : 'More products'}><ArrowLeft size={18}/></button>
+            </div>
+          </div>
+        </div>
+        {categories.length > 0 && <div className="featured-category-tabs" role="group" aria-label={locale === 'ar' ? 'تصفية المنتجات حسب القسم' : 'Filter by category'}>
+          <button type="button" className={featuredCategory === 'all' ? 'active' : ''} onClick={() => setFeaturedCategory('all')}>{locale === 'ar' ? 'الكل' : 'All'}</button>
+          {categories.map((category) => {
+            const copy = getLocalizedContent('categories', category.slug, locale)
+            return <button type="button" key={category.id} className={featuredCategory === String(category.id) ? 'active' : ''} onClick={() => setFeaturedCategory(String(category.id))}>{copy.name || category.name}</button>
+          })}
+        </div>}
+        {shelfProducts.length > 0
+          ? <div className="product-shelf-track" ref={productShelfRef}>{shelfProducts.map((product) => <ProductCard key={product.id} product={product}/>)}</div>
+          : <p className="featured-shelf-empty">{locale === 'ar' ? 'لا توجد منتجات في هذا القسم حاليًا.' : 'No products in this category yet.'}</p>}
+      </section>}
       <section className="store-benefits container" aria-label={locale === 'ar' ? 'مميزات المتجر' : 'Store highlights'}>
         <div><span><LayoutGrid size={19}/></span><p><strong>{locale === 'ar' ? 'أقسام سهلة' : 'Easy browsing'}</strong><small>{locale === 'ar' ? 'وصل للقطعة المناسبة بسرعة' : 'Find what you are looking for'}</small></p></div>
         <div><span><BadgeCheck size={19}/></span><p><strong>{locale === 'ar' ? 'اختيارات منتقاة' : 'Handpicked styles'}</strong><small>{locale === 'ar' ? 'قطع عملية لكل يوم' : 'Comfortable everyday pieces'}</small></p></div>
