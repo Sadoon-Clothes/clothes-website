@@ -5,7 +5,10 @@ const apiBaseUrl = (import.meta.env.VITE_API_URL || 'https://clothes-backend-thr
 export let storeData
 
 async function request(path, options = {}) {
-  const response = await fetch(`${apiBaseUrl}${path}`, options)
+  const response = await fetch(`${apiBaseUrl}${path}`, {
+    ...options,
+    cache: options.cache || 'no-store',
+  })
   if (!response.ok) throw new Error(`store_api_http_${response.status}`)
   return response.json()
 }

@@ -7,7 +7,7 @@ import { getLocalizedContent, storeData } from '../services/storeService'
 import { useLocale } from '../context/LocaleContext'
 import { formatPrice } from '../utils/formatPrice'
 import { getProductCreatedAt } from '../utils/productDate'
-import { getProductColorLabel, getProductColorSwatch, getProductStartingPrice } from '../utils/productColors'
+import { getProductColorLabel, getProductColorStyle, getProductStartingPrice } from '../utils/productColors'
 
 export default function Shop() {
   const [params, setParams] = useSearchParams()
@@ -26,9 +26,10 @@ export default function Shop() {
   const sizeOptions = [...new Set(storeData.products
     .filter((product) => !category || product.categoryId === Number(category))
     .flatMap((product) => product.variants?.sizes || []))]
-  const colorOptions = [...new Set(storeData.products
+  const colorOptions = [...new Map(storeData.products
     .filter((product) => !category || product.categoryId === Number(category))
-    .flatMap((product) => product.variants?.colors || []))]
+    .flatMap((product) => (product.variants?.colors || []).map((value) => [value, { value, product }])))
+    .values()]
   const products = useMemo(() => {
     let result = storeData.products.filter((product) => {
       const localizedName = getLocalizedContent('products', product.slug, locale).name || product.name
@@ -47,9 +48,9 @@ export default function Shop() {
     <label className="filter-block"><span>{t('search')}</span><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('searchProduct')}/></label>
     <div className="filter-block"><span>{t('shopCategory')}</span>{storeData.categories.map((item) => <label className="check-row" key={item.id}><input type="radio" name="category" checked={category === String(item.id)} onChange={() => { setCategory(String(item.id)); setSizeFilter('') }}/>{getLocalizedContent('categories', item.slug, locale).name || item.name}</label>)}</div>
     <div className="filter-block"><span>{t('size')}</span><div className="size-filter">{sizeOptions.map((value) => <button type="button" key={value} className={sizeFilter === value ? 'active' : ''} onClick={() => setSizeFilter(sizeFilter === value ? '' : value)}>{value}</button>)}</div></div>
-    {colorOptions.length > 0 && <div className="filter-block"><span>{t('color')}</span><div className="color-filter">{colorOptions.map((value) => {
-      const label = getProductColorLabel(value, locale)
-      return <button type="button" key={value} className={colorFilter === value ? 'active' : ''} onClick={() => setColorFilter(colorFilter === value ? '' : value)} title={label} aria-label={label} style={{ '--swatch': getProductColorSwatch(value) }}/>
+    {colorOptions.length > 0 && <div className="filter-block"><span>{t('color')}</span><div className="color-filter">{colorOptions.map(({ value, product }) => {
+      const label = getProductColorLabel(value, locale, product)
+      return <button type="button" key={value} className={colorFilter === value ? 'active' : ''} onClick={() => setColorFilter(colorFilter === value ? '' : value)} title={label} aria-label={label} style={{ '--swatch': getProductColorStyle(value, product).backgroundColor || getProductColorStyle(value, product).backgroundImage }}/>
     })}</div></div>}
     <label className="filter-block"><span>{t('price')} · {formatPrice(maxPrice, locale)}</span><input type="range" min="500" max="5000" step="100" value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))}/></label>
     <div className="filter-block"><span>{t('brand')}</span>{storeData.brands.map((brand) => <label className="check-row" key={brand}><input type="radio" name="brand" checked={brandFilter === brand} onChange={() => setBrandFilter(brand)}/>{brand}</label>)}</div>

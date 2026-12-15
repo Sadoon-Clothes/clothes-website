@@ -6,7 +6,7 @@ import { useLocale } from '../../context/LocaleContext'
 import { formatPrice } from '../../utils/formatPrice'
 import { isProductNew } from '../../utils/productDate'
 import { getLocalizedContent, storeData } from '../../services/storeService'
-import { getProductColorSwatch, getProductStartingPrice } from '../../utils/productColors'
+import { getProductColorLabel, getProductColorStyle, getProductStartingPrice } from '../../utils/productColors'
 
 export default function ProductCard({ product }) {
   const [imageFailed, setImageFailed] = useState(false)
@@ -36,7 +36,7 @@ export default function ProductCard({ product }) {
         {category && <span className="product-category-label">{categoryCopy.name || category.name}</span>}
         <Link to={`/product/${product.slug}`}><h3>{copy.name || product.name}</h3></Link>
         <div className="product-meta"><span className="price">{hasSizePrices && <small className="price-from">{locale === 'ar' ? 'من ' : 'From '}</small>}{formatPrice(startingPrice, locale)}</span>{!hasSizePrices && product.originalPrice > startingPrice && <span className="old-price">{formatPrice(product.originalPrice, locale)}</span>}<span className="rating"><span aria-hidden="true">★</span> {Number(product.rating || 0).toFixed(1)}</span></div>
-        {product.variants?.colors && <div className="product-colors">{product.variants.colors.slice(0,4).map((color) => <span key={color} title={color} style={{ backgroundColor: getProductColorSwatch(color), ...(product.colorImages?.[color] ? { backgroundImage: `url("${product.colorImages[color]}")` } : {}) }}/>)}</div>}
+        {product.variants?.colors && <div className="product-colors">{product.variants.colors.slice(0,4).map((color) => <span key={color} title={getProductColorLabel(color, locale, product)} style={getProductColorStyle(color, product)}/>)}</div>}
         <Link className="product-view-link" to={`/product/${product.slug}`}>{locale === 'ar' ? 'عرض التفاصيل' : 'View details'} <ArrowLeft size={15}/></Link>
       </div>
     </article>

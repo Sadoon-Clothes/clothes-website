@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, BadgeCheck, LayoutGrid, Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ProductCard from '../components/products/ProductCard'
-import { getLocalizedContent, storeData } from '../services/storeService'
+import { getLocalizedContent, initializeStore, storeData } from '../services/storeService'
 import { useLocale } from '../context/LocaleContext'
 import { getProductCreatedAt, isProductNew } from '../utils/productDate'
 
 export default function Home() {
   const { locale, t } = useLocale()
   const [bannerIndex, setBannerIndex] = useState(0)
+  const [, setStoreVersion] = useState(0)
   const [featuredCategory, setFeaturedCategory] = useState('all')
   const productShelfRef = useRef(null)
   const banners = storeData.banners.filter((banner) =>
@@ -23,19 +24,30 @@ export default function Home() {
     && category.slug.trim(),
   )
   useEffect(() => {
-    if (banners.length < 2) return undefined
-    const timer = setInterval(
-      () => setBannerIndex((index) => (index + 1) % banners.length),
-      6000,
-    )
-    return () => clearInterval(timer)
-  }, [banners.length])
+    let lastRefreshAt = 0
+    const refreshWhenVisible = async () => {
+      if (document.visibilityState !== 'visible' || Date.now() - lastRefreshAt < 1000) return
+      lastRefreshAt = Date.now()
+      try {
+        await initializeStore()
+        setBannerIndex(0)
+        setStoreVersion((version) => version + 1)
+      } catch {
+        // Keep showing the already loaded store if the refresh cannot reach the API.
+      }
+    }
+    window.addEventListener('focus', refreshWhenVisible)
+    document.addEventListener('visibilitychange', refreshWhenVisible)
+    return () => {
+      window.removeEventListener('focus', refreshWhenVisible)
+      document.removeEventListener('visibilitychange', refreshWhenVisible)
+    }
+  }, [])
   const banner = banners.length ? banners[bannerIndex % banners.length] : null
   const bannerCopy = banner
     ? getLocalizedContent('banners', String(banner.id), locale)
     : {}
-  const fallbackHeroImage = categories.find((category) => category.image)?.image
-    || 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1800&q=88'
+  const fallbackHeroImage = '/images/cto-1-3.jpg'
   const newArrivals = storeData.products.filter((product) => isProductNew(product)).sort((a,b) => getProductCreatedAt(b)-getProductCreatedAt(a)).slice(0,4)
   const bestSellers = storeData.products.filter((product) => product.isBestSeller)
   const productShelfSource = [...storeData.products].sort((first, second) =>
@@ -51,9 +63,9 @@ export default function Home() {
   return (
     <main>
       {banner ? (
-        <section className="hero-banner" style={banner.image ? { backgroundImage: `linear-gradient(90deg, rgba(20,24,21,.68), rgba(20,24,21,.08)), url("${banner.image}")` } : undefined}>
+        <section className="hero-banner" style={banner.image ? { backgroundImage: `linear-gradient(90deg, rgba(20,24,21,.68), rgba(20,24,21,.08)), url("${banner.image}")`, backgroundPosition: banner.imagePosition || 'center 38%' } : undefined}>
           <div className="container hero-content">
-            <p className="eyebrow">{t('newSeason')} · 2026</p>
+            <p className="eyebrow">{bannerCopy.eyebrow || banner.eyebrow || t('newSeason')}</p>
             <h1 dangerouslySetInnerHTML={{ __html: bannerCopy.title || banner.title }}/>
             <p className="hero-subtitle">{bannerCopy.subtitle || banner.subtitle}</p>
             <div className="hero-actions"><Link className="button button-light" to={banner.buttonLink || '/shop'}>{bannerCopy.buttonText || (locale === 'ar' ? t('shopNow') : banner.buttonText)}</Link><Link className="text-link light" to="/shop">{t('viewAll')} <ArrowRight size={16}/></Link></div>

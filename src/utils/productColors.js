@@ -25,11 +25,39 @@ const colors = {
   pink: { swatch: '#d58c9b', ar: 'وردي' },
 }
 
-export function getProductColorSwatch(value) {
+export function getProductColorSwatch(value, product) {
+  const details = product?.colorDetails?.[value]
+  const hex = String(details?.hex || '').trim()
+  if (/^#?(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex)) {
+    return hex.startsWith('#') ? hex : `#${hex}`
+  }
   return colors[String(value || '').trim().toLowerCase()]?.swatch || '#a5a89e'
 }
 
-export function getProductColorLabel(value, locale = 'en') {
+export function getProductColorStyle(value, product) {
+  const details = product?.colorDetails?.[value]
+  const secondHex = String(details?.secondHex || '').trim()
+  if (/^#?(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(secondHex)) {
+    const first = getProductColorSwatch(value, product)
+    const second = secondHex.startsWith('#') ? secondHex : `#${secondHex}`
+    const splitAt = Math.min(80, Math.max(20, Number(details.splitAt) || 50))
+    return { backgroundImage: `linear-gradient(90deg, ${first} 0 ${splitAt}%, ${second} ${splitAt}% 100%)` }
+  }
+  return { backgroundColor: getProductColorSwatch(value, product) }
+}
+
+export function getProductColorLabel(value, locale = 'en', product) {
+  const details = product?.colorDetails?.[value]
+  const customLabel = locale === 'ar' ? details?.nameAr : details?.nameEn
+  const firstLabel = typeof customLabel === 'string' && customLabel.trim()
+    ? customLabel
+    : String(details?.hex || colors[String(value || '').trim().toLowerCase()]?.[locale === 'ar' ? 'ar' : 'en'] || value || '')
+  if (details?.secondHex) {
+    const secondLabel = locale === 'ar' ? details.secondNameAr : details.secondNameEn
+    return `${firstLabel} + ${secondLabel || details.secondHex}`
+  }
+  if (typeof customLabel === 'string' && customLabel.trim()) return customLabel
+  if (typeof details?.hex === 'string' && details.hex.trim()) return details.hex
   const color = colors[String(value || '').trim().toLowerCase()]
   return locale === 'ar' ? color?.ar || value : value
 }
