@@ -4,8 +4,8 @@ import { createContext, useContext, useEffect, useLayoutEffect, useState } from 
 const LocaleContext = createContext(null)
 const translations = {
   ar: {
-    newIn:'الجديد', men:'رجالي', kids:'أطفال', sale:'التخفيضات', subcategories:'فئات',
-    search:'ابحث', wishlist:'قائمة الأمنيات', shopNow:'تسوق الآن',
+    newIn:'المنتجات', men:'رجالي', kids:'أطفال', sale:'التخفيضات', subcategories:'فئات',
+    search:'ابحث', wishlist:'قائمة المفضلة', shopNow:'تسوق الآن',
     newSeason:'الموسم الجديد', viewAll:'عرض الكل', featured:'المجموعات المختارة', shopCategory:'تسوّق حسب القسم',
     newArrivals:'وصل حديثاً', bestSellers:'الأكثر مبيعاً', seasonal:'تشكيلة الموسم', offers:'العروض الخاصة',
     editorialEyebrow:'حملة سعدون', editorialTitle:'دفء وأناقة كل يوم.', editorialText:'جلاليب ودفايات بخامات مريحة، مختارة لك ولأطفالك لتناسب الأيام الباردة.',
@@ -23,7 +23,7 @@ const translations = {
     remove:'إزالة', emptyWishlist:'قائمة أمنياتك فارغة',
     emptyWishlistText:'احفظ القطع التي تعجبك لتجدها هنا.', savedItems:'القطع المحفوظة',
     continueShopping:'متابعة التسوق',
-    wishlistTitle:'قائمة الأمنيات', pageNotFound:'الصفحة غير موجودة',
+    wishlistTitle:'قائمة المفضلة', pageNotFound:'الصفحة غير موجودة',
     notFoundText:'ربما انتقلت الصفحة أو لم تعد متاحة.', backHome:'العودة للرئيسية',
     productNotFound:'المنتج غير موجود', returnShop:'العودة للتسوق', home:'الصفحة الرئيسية',
     newLabel:'جديد', switchToEnglish:'التبديل إلى الإنجليزية', switchToArabic:'التبديل إلى العربية', colorLabel:'اللون',
@@ -33,10 +33,10 @@ const translations = {
     privacy:'الخصوصية', terms:'الشروط', accessibility:'إمكانية الوصول',
     footerDescription:'جلاليب رجالي وملابس شتوية مريحة لك ولأطفالك، مختارة بعناية من سعدون.',
     allRights:'جميع الحقوق محفوظة',
-    removeWishlist:'إزالة من قائمة الأمنيات', saveWishlist:'أضف إلى قائمة الأمنيات',
+    removeWishlist:'إزالة من قائمة المفضلة', saveWishlist:'أضف إلى قائمة المفضلة',
     categoryNotFound:'القسم غير موجود',
     material:'الخامة', fit:'القصة', length:'الطول', care:'العناية', dimensions:'الأبعاد', closure:'الإغلاق',
-    openMenu:'فتح القائمة', searchProducts:'ابحث عن المنتجات', wishListLabel:'قائمة الأمنيات',
+    openMenu:'فتح القائمة', searchProducts:'ابحث عن المنتجات', wishListLabel:'قائمة المفضلة',
     showBanner:'عرض الشريحة',
     instagram:'إنستغرام', facebook:'فيسبوك', pinterest:'بينترست', emailAddress:'البريد الإلكتروني',
   },

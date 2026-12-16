@@ -52,7 +52,10 @@ export default function Home() {
   const homepageEditorial = storeData.homepageEditorial || {}
   const editorialCopy = homepageEditorial[locale] || {}
   const fallbackHeroImage = categories.find((category) => category.image)?.image
-    || 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1800&q=88'
+    || storeData.products.find((product) => product.images?.[0])?.images?.[0]
+    || '/images/cto-1-3.jpg'
+  const fallbackEditorialImage = storeData.products.find((product) => product.images?.[0])?.images?.[0]
+    || '/images/cto-1-3.jpg'
   const newArrivals = storeData.products.filter((product) => isProductNew(product)).sort((a,b) => getProductCreatedAt(b)-getProductCreatedAt(a)).slice(0,4)
   const bestSellers = storeData.products.filter((product) => product.isBestSeller)
   const productShelfSource = [...storeData.products].sort((first, second) =>
@@ -68,7 +71,7 @@ export default function Home() {
   return (
     <main>
       {banner ? (
-        <section className="hero-banner" style={banner.image ? { backgroundImage: `linear-gradient(90deg, rgba(20,24,21,.68), rgba(20,24,21,.08)), url("${banner.image}")`, backgroundPosition: banner.imagePosition || 'center 38%' } : undefined}>
+        <section className="hero-banner" style={{ backgroundImage: `linear-gradient(90deg, rgba(20,24,21,.78), rgba(20,24,21,.12)), url("${banner.image || fallbackHeroImage}")`, backgroundPosition: banner.imagePosition || 'center 38%' }}>
           <div className="container hero-content">
             <p className="eyebrow">{bannerCopy.eyebrow || banner.eyebrow || t('newSeason')}</p>
             <h1 dangerouslySetInnerHTML={{ __html: bannerCopy.title || banner.title }}/>
@@ -129,8 +132,9 @@ export default function Home() {
           <div className="category-grid">{categories.map((category) => {
             const count = storeData.products.filter((product) => product.categoryId === category.id).length
             const copy = getLocalizedContent('categories', category.slug, locale)
+            const image = category.image || storeData.products.find((product) => product.categoryId === category.id && product.images?.[0])?.images?.[0]
             return <Link className="category-card" key={category.id} to={`/category/${category.slug}`}>
-              {category.image && <img src={category.image} alt={copy.name || category.name} loading="lazy" style={{ objectPosition: category.imagePosition }}/>}<div className="category-card-copy"><span className="category-count">{count} {t('products')}</span><h3>{copy.name || category.name}</h3><span className="category-card-link">{locale === 'ar' ? 'تسوق القسم' : 'Shop collection'} <ForwardArrow size={15}/></span></div>
+              {image && <img src={image} alt={copy.name || category.name} loading="lazy" style={{ objectPosition: category.image ? category.imagePosition : 'center' }}/>}<div className="category-card-copy"><span className="category-count">{count} {t('products')}</span><h3>{copy.name || category.name}</h3><span className="category-card-link">{locale === 'ar' ? 'تسوق القسم' : 'Shop collection'} <ForwardArrow size={15}/></span></div>
             </Link>
           })}</div>
         </section>
@@ -139,7 +143,7 @@ export default function Home() {
         <div className="container"><div className="section-head"><div><p className="eyebrow">{t('newIn')}</p><h2>{t('newArrivals')}</h2></div><Link className="text-link" to="/shop?sort=newest">{t('newArrivals')} <ForwardArrow size={16}/></Link></div><div className="product-grid">{newArrivals.map((product) => <ProductCard key={product.id} product={product}/>)}</div></div>
       </section>}
       {storeData.products.length > 0 && <section className="editorial container">
-        <div className="editorial-image"><img src={homepageEditorial.image || '/images/cto-1-3.jpg'} alt={locale === 'ar' ? 'جلابية رجالي من تشكيلة سعدون' : "Men's galabeya from the Sadoon collection"} style={{ objectPosition: homepageEditorial.imagePosition || 'center' }}/></div>
+        <div className="editorial-image"><img src={homepageEditorial.image || fallbackEditorialImage} alt={locale === 'ar' ? 'جلابية من تشكيلة سعدون' : "A piece from the Sadoon collection"} style={{ objectPosition: homepageEditorial.imagePosition || 'center' }}/></div>
         <div className="editorial-copy"><p className="eyebrow">{editorialCopy.eyebrow || t('editorialEyebrow')}</p><h2>{editorialCopy.title || t('editorialTitle')}</h2><p>{editorialCopy.subtitle || t('editorialText')}</p><Link className="button button-dark" to={homepageEditorial.buttonLink || '/shop'}>{editorialCopy.buttonText || t('discover')}</Link></div>
       </section>}
       {bestSellers.length > 0 && <section className="section container"><div className="section-head"><div><p className="eyebrow">{t('featured')}</p><h2>{t('bestSellers')}</h2></div><Link className="text-link" to="/shop?sort=best-selling">{t('bestSellers')} <ForwardArrow size={16}/></Link></div><div className="product-grid">{bestSellers.slice(0, 4).map((product) => <ProductCard key={product.id} product={product}/>)}</div></section>}

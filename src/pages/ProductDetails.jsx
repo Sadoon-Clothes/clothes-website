@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Heart, MessageCircle } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import RatingStars from '../components/common/RatingStars'
+import RatingInput from '../components/common/RatingInput'
 import ProductCard from '../components/products/ProductCard'
 import { getLocalizedContent, reviewService, storeData } from '../services/storeService'
 import { useShop } from '../context/ShopContext'
@@ -143,7 +144,7 @@ export default function ProductDetails() {
           <label>{locale === 'ar' ? 'البريد الإلكتروني (لن يظهر للعامة)' : 'Email (private)'}<input required type="email" value={reviewForm.email} onChange={(event) => setReviewForm({ ...reviewForm, email: event.target.value })}/></label>
         </div>
         <label>{locale === 'ar' ? 'عنوان التقييم' : 'Review title'}<input required maxLength={120} value={reviewForm.title} onChange={(event) => setReviewForm({ ...reviewForm, title: event.target.value })}/></label>
-        <label>{locale === 'ar' ? 'تقييمك' : 'Your rating'}<select value={reviewForm.rating} onChange={(event) => setReviewForm({ ...reviewForm, rating: Number(event.target.value) })}>{[5, 4, 3, 2, 1].map((rating) => <option key={rating} value={rating}>{rating} ★</option>)}</select></label>
+        <div className="review-rating-field"><span>{locale === 'ar' ? 'تقييمك' : 'Your rating'}</span><RatingInput value={reviewForm.rating} onChange={(rating) => setReviewForm({ ...reviewForm, rating })} locale={locale}/></div>
         <label>{locale === 'ar' ? 'التعليق' : 'Comment'}<textarea required minLength={5} maxLength={2000} rows={4} value={reviewForm.comment} onChange={(event) => setReviewForm({ ...reviewForm, comment: event.target.value })}/></label>
         {reviewMessage && <p className="form-message" role="status">{reviewMessage}</p>}
         <button className="button button-dark" disabled={reviewSubmitting}>{reviewSubmitting ? (locale === 'ar' ? 'جارٍ الإرسال…' : 'Submitting…') : (locale === 'ar' ? 'إرسال التقييم' : 'Submit review')}</button>

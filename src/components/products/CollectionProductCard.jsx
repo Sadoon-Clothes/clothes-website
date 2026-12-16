@@ -4,11 +4,13 @@ import { Link } from 'react-router-dom'
 import { useLocale } from '../../context/LocaleContext'
 import { getLocalizedContent } from '../../services/storeService'
 import { getProductColorLabel, getProductColorStyle } from '../../utils/productColors'
+import { getProductCategoryPath } from '../../utils/productCategoryPath'
 
 export default function CollectionProductCard({ product }) {
   const { locale } = useLocale()
   const [selectedColor, setSelectedColor] = useState(product.variants?.colors?.[0] || '')
   const copy = getLocalizedContent('products', product.slug, locale)
+  const categoryPath = getProductCategoryPath(product, locale)
   const image = (selectedColor && (product.colorImages?.[selectedColor]
     || product.images?.find((item) => product.imageColors?.[item] === selectedColor)))
     || product.images?.find((item) => typeof item === 'string' && item.trim())
@@ -20,6 +22,7 @@ export default function CollectionProductCard({ product }) {
         : <span className="collection-product-placeholder"><ImageOff size={26}/></span>}
     </Link>
     <div className="collection-product-info">
+      {categoryPath && <span className="product-category-label">{categoryPath}</span>}
       <Link to={`/product/${product.slug}`}><h3>{copy.name || product.name}</h3></Link>
       {product.variants?.colors?.length > 0 && <div className="product-colors">
         {product.variants.colors.slice(0, 5).map((color) => {
