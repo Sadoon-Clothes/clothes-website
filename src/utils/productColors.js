@@ -51,6 +51,9 @@ export function getProductColorStyle(value, product) {
 
 export function getProductColorLabel(value, locale = 'en', product) {
   const details = product?.colorDetails?.[value]
+  if (details?.rainbow === true || details?.rainbow === 'true') {
+    return locale === 'ar' ? 'جميع الألوان' : 'Rainbow colors'
+  }
   const customLabel = locale === 'ar' ? details?.nameAr : details?.nameEn
   const firstLabel = typeof customLabel === 'string' && customLabel.trim()
     ? customLabel
