@@ -73,7 +73,11 @@ export default function ProductDetails() {
   const copy = getLocalizedContent('products', product.slug, locale)
   const category = storeData.categories.find((item) => item.id === product.categoryId)
   const subcategory = storeData.subcategories.find((item) => item.id === product.subcategoryId)
+  const subcategoryParent = storeData.subcategories.find((item) =>
+    item.id?.toString() === subcategory?.parentSubcategoryId?.toString(),
+  )
   const subcategoryCopy = getLocalizedContent('subcategories', subcategory?.id, locale)
+  const subcategoryParentCopy = getLocalizedContent('subcategories', subcategoryParent?.id, locale)
   const relatedProducts = storeData.products.filter((item) => item.id !== product.id && (
     product.subcategoryId
       ? item.subcategoryId === product.subcategoryId
@@ -107,7 +111,7 @@ export default function ProductDetails() {
     : `I'd like to order\nProduct: ${copy.name || product.name}\nProduct number: ${product.id}\nLink: ${productUrl}\nSpecifications:\n${orderSpecs || 'Please confirm the requested specifications.'}`
   const orderUrl = `https://wa.me/201149136865?text=${encodeURIComponent(orderMessage)}`
   return <main className="container product-page">
-    <nav className="breadcrumbs"><Link to="/">{t('home')}</Link><span>/</span><Link to={`/category/${category.slug}`}>{categoryCopy.name || category.name}</Link>{subcategory && <><span>/</span><Link to={`/category/${category.slug}/${subcategory.slug}`}>{subcategoryCopy.name || subcategory.name}</Link></>}<span>/</span><span>{copy.name || product.name}</span></nav>
+    <nav className="breadcrumbs"><Link to="/">{t('home')}</Link><span>/</span><Link to={`/category/${category.slug}`}>{categoryCopy.name || category.name}</Link>{subcategory && <>{subcategoryParent ? <><span>/</span><Link to={`/category/${category.slug}/${subcategoryParent.slug}`}>{subcategoryParentCopy.name || subcategoryParent.name}</Link><span>/</span><Link to={`/category/${category.slug}/${subcategoryParent.slug}/${subcategory.slug}`}>{subcategoryCopy.name || subcategory.name}</Link></> : <><span>/</span><Link to={`/category/${category.slug}/${subcategory.slug}`}>{subcategoryCopy.name || subcategory.name}</Link></>}</>}<span>/</span><span>{copy.name || product.name}</span></nav>
     <div className="product-detail-layout">
       <div className="gallery"><div className="gallery-thumbs">{productImages.map((src, index) => {
         const imageColor = product.imageColors?.[src]

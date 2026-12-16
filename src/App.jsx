@@ -49,6 +49,7 @@ export default function App() {
             <Route path="/categories" element={<Categories />} />
             <Route path="/category/:slug" element={<CategoryDetails />} />
             <Route path="/category/:slug/:subcategorySlug" element={<SubcategoryDetails />} />
+            <Route path="/category/:slug/:subcategorySlug/:nestedSubcategorySlug" element={<SubcategoryDetails />} />
             <Route path="/deals" element={<Deals />} />
             <Route path="/wishlist" element={<Wishlist />} />
             <Route path="/profile" element={<Navigate to="/wishlist" replace />} />
