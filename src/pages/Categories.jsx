@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import ProductCard from '../components/products/ProductCard'
-import CollectionProductCard from '../components/products/CollectionProductCard'
+import CategoryProductBrowser from '../components/products/CategoryProductBrowser'
 import { getLocalizedContent, storeData } from '../services/storeService'
 import { useLocale } from '../context/LocaleContext'
 
@@ -93,6 +93,11 @@ export function SubcategoryDetails() {
   const parentUrl = `/category/${category.slug}/${parentSubcategory.slug}`
   return <main className="container category-page">
     <nav className="breadcrumbs"><Link to="/">{t('home')}</Link><span>/</span><Link to={`/category/${category.slug}`}>{categoryCopy.name || category.name}</Link><span>/</span><Link to={parentUrl}>{getLocalizedContent('subcategories', parentSubcategory.id, locale).name || parentSubcategory.name}</Link>{selectedNestedSubcategory && <><span>/</span><span>{subcategoryCopy.name || subcategory.name}</span></>}</nav>
+    <nav className="collection-path" aria-label={locale === 'ar' ? 'مسار الأقسام' : 'Collection path'}>
+      <Link to={`/category/${category.slug}`}>{categoryCopy.name || category.name}</Link><span aria-hidden="true">›</span>
+      <Link to={parentUrl} className={!selectedNestedSubcategory ? 'active' : ''} aria-current={!selectedNestedSubcategory ? 'page' : undefined}>{getLocalizedContent('subcategories', parentSubcategory.id, locale).name || parentSubcategory.name}</Link>
+      {selectedNestedSubcategory && <><span aria-hidden="true">›</span><span className="active" aria-current="page">{subcategoryCopy.name || subcategory.name}</span></>}
+    </nav>
     <div className="category-hero" style={subcategory.image ? { backgroundImage: `linear-gradient(90deg, rgba(20,24,21,.7), rgba(20,24,21,.1)), url("${subcategory.image}")`, backgroundPosition: subcategory.imagePosition } : undefined}><p className="eyebrow">{categoryCopy.name || category.name}</p><h1>{subcategoryCopy.name || subcategory.name}</h1><p>{subcategoryCopy.description || subcategory.description}</p></div>
     {nestedSubcategories.length > 0 && <nav className="nested-subcategory-grid" aria-label={locale === 'ar' ? 'الأقسام داخل هذا القسم' : 'Collections in this section'}>
       {nestedSubcategories.map((nested) => {
@@ -106,10 +111,7 @@ export function SubcategoryDetails() {
         </Link>
       })}
     </nav>}
-    {products.length
-      ? <div className={`product-grid category-products ${imageShowcase ? 'collection-product-grid' : ''}`}>{products.map((product) => imageShowcase
-          ? <CollectionProductCard key={product.id} product={product}/>
-          : <ProductCard key={product.id} product={product}/>)}</div>
-      : !nestedSubcategories.length && <div className="empty-state"><h2>{locale === 'ar' ? 'لا توجد منتجات في هذا القسم بعد' : 'No products in this section yet'}</h2></div>}
+    {products.length > 0 && <CategoryProductBrowser key={subcategory.id} products={products} imageShowcase={imageShowcase}/>}
+    {!products.length && !nestedSubcategories.length && <div className="empty-state"><h2>{locale === 'ar' ? 'لا توجد منتجات في هذا القسم بعد' : 'No products in this section yet'}</h2></div>}
   </main>
 }
