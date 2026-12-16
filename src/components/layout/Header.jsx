@@ -37,7 +37,7 @@ export default function Header() {
   return (
     <header className="header">
       <div className="announcement">
-        <span>{locale === 'ar' ? 'توصيل لكل المحافظات' : 'Delivery across Egypt'}</span>
+        <span>{locale === 'ar' ? 'توصيل لكل المحافظات و يوجد توصيل دولي' : 'Delivery across Egypt and International'}</span>
         <span className="announcement-divider" aria-hidden="true">•</span>
         <span>{locale === 'ar' ? 'ملابس مريحة لكل يوم' : 'Comfort for every day'}</span>
       </div>
