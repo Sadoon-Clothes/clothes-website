@@ -33,7 +33,7 @@ export default function Shop() {
   const products = useMemo(() => {
     let result = storeData.products.filter((product) => {
       const localizedName = getLocalizedContent('products', product.slug, locale).name || product.name
-      return (!category || product.categoryId === Number(category)) && (!search || `${product.name} ${localizedName}`.toLowerCase().includes(search.toLowerCase())) && getProductStartingPrice(product) <= maxPrice && (!rating || product.rating >= rating) && (!discount || product.discount > 0) && (!available || product.stock > 0) && (!sizeFilter || product.variants?.sizes?.includes(sizeFilter)) && (!colorFilter || product.variants?.colors?.includes(colorFilter)) && (!brandFilter || (product.brand || 'Sadoon') === brandFilter)
+      return (!category || product.categoryId === Number(category)) && (!search || `${product.name} ${localizedName} ${product.id}`.toLowerCase().includes(search.toLowerCase())) && getProductStartingPrice(product) <= maxPrice && (!rating || product.rating >= rating) && (!discount || product.discount > 0) && (!available || product.stock > 0) && (!sizeFilter || product.variants?.sizes?.includes(sizeFilter)) && (!colorFilter || product.variants?.colors?.includes(colorFilter)) && (!brandFilter || (product.brand || 'Sadoon') === brandFilter)
     })
     if (sort === 'price-low') result.sort((a,b) => getProductStartingPrice(a)-getProductStartingPrice(b))
     if (sort === 'price-high') result.sort((a,b) => getProductStartingPrice(b)-getProductStartingPrice(a))

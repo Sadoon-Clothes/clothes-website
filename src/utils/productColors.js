@@ -36,6 +36,9 @@ export function getProductColorSwatch(value, product) {
 
 export function getProductColorStyle(value, product) {
   const details = product?.colorDetails?.[value]
+  if (details?.rainbow === true || details?.rainbow === 'true') {
+    return { backgroundImage: 'linear-gradient(90deg, #ef4444, #f97316, #eab308, #22c55e, #06b6d4, #3b82f6, #8b5cf6)' }
+  }
   const secondHex = String(details?.secondHex || '').trim()
   if (/^#?(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(secondHex)) {
     const first = getProductColorSwatch(value, product)

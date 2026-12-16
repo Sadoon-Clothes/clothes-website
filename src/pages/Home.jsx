@@ -8,6 +8,8 @@ import { getProductCreatedAt, isProductNew } from '../utils/productDate'
 
 export default function Home() {
   const { locale, t } = useLocale()
+  const ForwardArrow = locale === 'ar' ? ArrowLeft : ArrowRight
+  const BackwardArrow = locale === 'ar' ? ArrowRight : ArrowLeft
   const [bannerIndex, setBannerIndex] = useState(0)
   const [, setStoreVersion] = useState(0)
   const [featuredCategory, setFeaturedCategory] = useState('all')
@@ -71,7 +73,7 @@ export default function Home() {
             <p className="eyebrow">{bannerCopy.eyebrow || banner.eyebrow || t('newSeason')}</p>
             <h1 dangerouslySetInnerHTML={{ __html: bannerCopy.title || banner.title }}/>
             <p className="hero-subtitle">{bannerCopy.subtitle || banner.subtitle}</p>
-            <div className="hero-actions"><Link className="button button-light" to={banner.buttonLink || '/shop'}>{bannerCopy.buttonText || (locale === 'ar' ? t('shopNow') : banner.buttonText)}</Link><Link className="text-link light" to="/shop">{t('viewAll')} <ArrowRight size={16}/></Link></div>
+            <div className="hero-actions"><Link className="button button-light" to={banner.buttonLink || '/shop'}>{bannerCopy.buttonText || (locale === 'ar' ? t('shopNow') : banner.buttonText)}</Link><Link className="text-link light" to="/shop">{t('viewAll')} <ForwardArrow size={16}/></Link></div>
           </div>
           {banners.length > 1 && <div className="hero-dots">{banners.map((item, index) => <button key={item.id} className={index === bannerIndex % banners.length ? 'active' : ''} onClick={() => setBannerIndex(index)} aria-label={`${t('showBanner')} ${index + 1}`}/>)}</div>}
         </section>
@@ -82,7 +84,7 @@ export default function Home() {
             <h1>{locale === 'ar' ? 'راحة تليق بيومك' : 'Comfort made for your day'}</h1>
             <p className="hero-subtitle">{locale === 'ar' ? 'اكتشف جلاليب وقطعًا مختارة تجمع بين الراحة والتفاصيل الجميلة.' : 'Explore carefully selected pieces made for comfort and effortless style.'}</p>
             <div className="hero-actions">
-              <Link className="button button-light" to="/categories">{locale === 'ar' ? 'تسوق الأقسام' : 'Shop categories'} <ArrowLeft size={16}/></Link>
+              <Link className="button button-light" to="/categories">{locale === 'ar' ? 'تسوق الأقسام' : 'Shop categories'} <ForwardArrow size={16}/></Link>
               <Link className="text-link light" to="/shop">{t('viewAllProducts')}</Link>
             </div>
           </div>
@@ -97,11 +99,11 @@ export default function Home() {
           </div>
           <div className="featured-shelf-actions">
             <Link className="text-link" to={featuredCategory === 'all' ? '/shop' : `/shop?category=${featuredCategory}`}>
-              {locale === 'ar' ? 'شوف كل المنتجات' : 'See all'} <ArrowRight size={16}/>
+              {locale === 'ar' ? 'شوف كل المنتجات' : 'See all'} <ForwardArrow size={16}/>
             </Link>
-            <div className="shelf-arrows" dir="ltr">
-              <button type="button" onClick={() => scrollProductShelf(locale === 'ar' ? 310 : -310)} aria-label={locale === 'ar' ? 'المنتجات السابقة' : 'Previous products'}><ArrowRight size={18}/></button>
-              <button type="button" onClick={() => scrollProductShelf(locale === 'ar' ? -310 : 310)} aria-label={locale === 'ar' ? 'المزيد من المنتجات' : 'More products'}><ArrowLeft size={18}/></button>
+            <div className="shelf-arrows" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+              <button type="button" onClick={() => scrollProductShelf(locale === 'ar' ? 310 : -310)} aria-label={locale === 'ar' ? 'المنتجات السابقة' : 'Previous products'}><BackwardArrow size={18}/></button>
+              <button type="button" onClick={() => scrollProductShelf(locale === 'ar' ? -310 : 310)} aria-label={locale === 'ar' ? 'المزيد من المنتجات' : 'More products'}><ForwardArrow size={18}/></button>
             </div>
           </div>
         </div>
@@ -123,24 +125,24 @@ export default function Home() {
       </section>
       {categories.length > 0 && <>
         <section className="section container">
-          <div className="section-head"><div><p className="eyebrow">{locale === 'ar' ? 'اختار اللي يناسبك' : 'Find your fit'}</p><h2>{t('shopCategory')}</h2></div><Link className="text-link" to="/categories">{t('viewAll')} <ArrowRight size={16}/></Link></div>
+          <div className="section-head"><div><p className="eyebrow">{locale === 'ar' ? 'اختار اللي يناسبك' : 'Find your fit'}</p><h2>{t('shopCategory')}</h2></div><Link className="text-link" to="/categories">{t('viewAll')} <ForwardArrow size={16}/></Link></div>
           <div className="category-grid">{categories.map((category) => {
             const count = storeData.products.filter((product) => product.categoryId === category.id).length
             const copy = getLocalizedContent('categories', category.slug, locale)
             return <Link className="category-card" key={category.id} to={`/category/${category.slug}`}>
-              {category.image && <img src={category.image} alt={copy.name || category.name} loading="lazy" style={{ objectPosition: category.imagePosition }}/>}<div className="category-card-copy"><span className="category-count">{count} {t('products')}</span><h3>{copy.name || category.name}</h3><span className="category-card-link">{locale === 'ar' ? 'تسوق القسم' : 'Shop collection'} <ArrowLeft size={15}/></span></div>
+              {category.image && <img src={category.image} alt={copy.name || category.name} loading="lazy" style={{ objectPosition: category.imagePosition }}/>}<div className="category-card-copy"><span className="category-count">{count} {t('products')}</span><h3>{copy.name || category.name}</h3><span className="category-card-link">{locale === 'ar' ? 'تسوق القسم' : 'Shop collection'} <ForwardArrow size={15}/></span></div>
             </Link>
           })}</div>
         </section>
       </>}
       {newArrivals.length > 0 && <section className="section section-soft">
-        <div className="container"><div className="section-head"><div><p className="eyebrow">{t('newIn')}</p><h2>{t('newArrivals')}</h2></div><Link className="text-link" to="/shop?sort=newest">{t('newArrivals')} <ArrowRight size={16}/></Link></div><div className="product-grid">{newArrivals.map((product) => <ProductCard key={product.id} product={product}/>)}</div></div>
+        <div className="container"><div className="section-head"><div><p className="eyebrow">{t('newIn')}</p><h2>{t('newArrivals')}</h2></div><Link className="text-link" to="/shop?sort=newest">{t('newArrivals')} <ForwardArrow size={16}/></Link></div><div className="product-grid">{newArrivals.map((product) => <ProductCard key={product.id} product={product}/>)}</div></div>
       </section>}
       {storeData.products.length > 0 && <section className="editorial container">
         <div className="editorial-image"><img src={homepageEditorial.image || '/images/cto-1-3.jpg'} alt={locale === 'ar' ? 'جلابية رجالي من تشكيلة سعدون' : "Men's galabeya from the Sadoon collection"} style={{ objectPosition: homepageEditorial.imagePosition || 'center' }}/></div>
         <div className="editorial-copy"><p className="eyebrow">{editorialCopy.eyebrow || t('editorialEyebrow')}</p><h2>{editorialCopy.title || t('editorialTitle')}</h2><p>{editorialCopy.subtitle || t('editorialText')}</p><Link className="button button-dark" to={homepageEditorial.buttonLink || '/shop'}>{editorialCopy.buttonText || t('discover')}</Link></div>
       </section>}
-      {bestSellers.length > 0 && <section className="section container"><div className="section-head"><div><p className="eyebrow">{t('featured')}</p><h2>{t('bestSellers')}</h2></div><Link className="text-link" to="/shop?sort=best-selling">{t('bestSellers')} <ArrowRight size={16}/></Link></div><div className="product-grid">{bestSellers.slice(0, 4).map((product) => <ProductCard key={product.id} product={product}/>)}</div></section>}
+      {bestSellers.length > 0 && <section className="section container"><div className="section-head"><div><p className="eyebrow">{t('featured')}</p><h2>{t('bestSellers')}</h2></div><Link className="text-link" to="/shop?sort=best-selling">{t('bestSellers')} <ForwardArrow size={16}/></Link></div><div className="product-grid">{bestSellers.slice(0, 4).map((product) => <ProductCard key={product.id} product={product}/>)}</div></section>}
     </main>
   )
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Heart } from 'lucide-react'
+import { Heart, MessageCircle } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import RatingStars from '../components/common/RatingStars'
 import ProductCard from '../components/products/ProductCard'
@@ -96,13 +96,24 @@ export default function ProductDetails() {
     ? Math.round((currentOriginalPrice - currentPrice) / currentOriginalPrice * 100)
     : 0
   const specificationLabels = { Material: t('material'), Fit: t('fit'), Length: t('length'), Care: t('care'), Dimensions: t('dimensions'), Closure: t('closure') }
+  const productUrl = `${window.location.origin}/product/${product.slug}`
+  const orderSpecs = [
+    size ? `${t('size')}: ${size}` : '',
+    color ? `${t('color')}: ${displayColor(color)}` : '',
+    ...Object.entries(copy.specifications || product.specifications || {}).map(([key, value]) => `${key}: ${value}`),
+  ].filter(Boolean).join('\n')
+  const orderMessage = locale === 'ar'
+    ? `عاوز اطلب\nاسم المنتج: ${copy.name || product.name}\nرقم المنتج: ${product.id}\nرابط المنتج: ${productUrl}\nالمواصفات:\n${orderSpecs || 'يرجى توضيح المواصفات المطلوبة.'}`
+    : `I'd like to order\nProduct: ${copy.name || product.name}\nProduct number: ${product.id}\nLink: ${productUrl}\nSpecifications:\n${orderSpecs || 'Please confirm the requested specifications.'}`
+  const orderUrl = `https://wa.me/201149136865?text=${encodeURIComponent(orderMessage)}`
   return <main className="container product-page">
     <nav className="breadcrumbs"><Link to="/">{t('home')}</Link><span>/</span><Link to={`/category/${category.slug}`}>{categoryCopy.name || category.name}</Link>{subcategory && <><span>/</span><Link to={`/category/${category.slug}/${subcategory.slug}`}>{subcategoryCopy.name || subcategory.name}</Link></>}<span>/</span><span>{copy.name || product.name}</span></nav>
     <div className="product-detail-layout">
       <div className="gallery"><div className="gallery-thumbs">{productImages.map((src, index) => {
         const imageColor = product.imageColors?.[src]
+          || Object.entries(product.colorImages || {}).find(([, colorImage]) => colorImage === src)?.[0]
         const thumbColor = imageColor || (image === index ? color : '')
-        return <button key={src} className={image === index ? 'active' : ''} style={{ '--gallery-thumb-color': thumbColor ? getProductColorSwatch(thumbColor, product) : '#b69a5b' }} onClick={() => setImage(index)} title={imageColor ? displayColor(imageColor) : undefined}>
+        return <button key={src} className={image === index ? 'active' : ''} style={{ '--gallery-thumb-color': thumbColor ? getProductColorSwatch(thumbColor, product) : '#b69a5b' }} onClick={() => { setImage(index); if (imageColor) setColor(imageColor) }} title={imageColor ? displayColor(imageColor) : undefined}>
           <img src={src} alt={`${copy.name || product.name} ${index + 1}`}/>
           {imageColor && <span className="gallery-thumb-color" style={{ background: getProductColorStyle(imageColor, product).backgroundImage || getProductColorStyle(imageColor, product).backgroundColor }} />}
         </button>
@@ -114,7 +125,10 @@ export default function ProductDetails() {
         <p className="detail-description">{copy.description || product.description}</p>
         {sizeOptions.length > 0 && <div className="variant-block"><div className="variant-head"><strong>{t('size')}</strong><button onClick={() => setGuide(true)}>{t('sizeGuide')}</button></div><div className="variant-options size-price-options">{sizeOptions.map((value) => <button key={value} className={size === value ? 'active' : ''} onClick={() => setSize(value)}><span>{value}</span><small>{formatPrice(Number(product.sizePrices?.[value] ?? product.price), locale)}</small></button>)}</div></div>}
         {product.variants?.colors && <div className="variant-block"><div className="variant-head"><strong>{t('color')}</strong><span>{displayColor(color || product.variants.colors[0])}</span></div><div className="color-options">{product.variants.colors.map((value) => <button key={value} className={color === value ? 'active' : ''} onClick={() => { setColor(value); const colorImageIndex = productImages.indexOf(product.colorImages?.[value]); const matchingImageIndex = colorImageIndex >= 0 ? colorImageIndex : productImages.findIndex((src) => product.imageColors?.[src] === value); if (matchingImageIndex >= 0) setImage(matchingImageIndex) }} title={displayColor(value)} aria-label={displayColor(value)} style={getProductColorStyle(value, product)}/>)}</div></div>}
-        <button className={`save-product-button ${saved ? 'active' : ''}`} onClick={() => toggleWishlist(product)}><Heart size={18} fill={saved ? 'currentColor' : 'none'}/>{saved ? t('removeWishlist') : t('saveWishlist')}</button>
+        <div className="product-action-row">
+          <a className="product-order-link product-order-detail" href={orderUrl} target="_blank" rel="noreferrer"><MessageCircle size={17}/>{locale === 'ar' ? 'اطلب من هنا' : 'Order here'}</a>
+          <button className={`save-product-button ${saved ? 'active' : ''}`} onClick={() => toggleWishlist(product)}><Heart size={18} fill={saved ? 'currentColor' : 'none'}/>{saved ? t('removeWishlist') : t('saveWishlist')}</button>
+        </div>
       </div>
     </div>
     <div className="product-content-grid"><section><h2>{t('detailsTitle')}</h2><dl>{Object.entries(copy.specifications || product.specifications).map(([key, value]) => <div key={key}><dt>{locale === 'ar' ? specificationLabels[key] || key : key}</dt><dd>{value}</dd></div>)}</dl></section><section><h2>{t('reviews')}</h2><div className="review-summary"><strong>{product.rating}</strong><div><RatingStars rating={product.rating} size={18}/><span>{product.reviewCount} {t('reviewCount')}</span></div></div>{reviewList.length ? reviewList.map((review) => { const reviewCopy = getLocalizedContent('reviews', String(review.id), locale); return <article className="review-card" key={review.id}><div><strong>{reviewCopy.name || review.userName}</strong><span>{review.date}</span></div><RatingStars rating={review.rating}/><h3>{reviewCopy.title || review.title}</h3><p>{reviewCopy.comment || review.comment}</p></article> }) : <p className="muted">{t('firstReview')}</p>}
