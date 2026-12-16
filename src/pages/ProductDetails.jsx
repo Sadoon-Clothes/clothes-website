@@ -7,7 +7,7 @@ import { getLocalizedContent, reviewService, storeData } from '../services/store
 import { useShop } from '../context/ShopContext'
 import { useLocale } from '../context/LocaleContext'
 import { formatPrice } from '../utils/formatPrice'
-import { getProductColorLabel, getProductColorStyle } from '../utils/productColors'
+import { getProductColorLabel, getProductColorStyle, getProductColorSwatch } from '../utils/productColors'
 
 function getProductImages(product) {
   const colorImages = Object.values(product?.colorImages || {})
@@ -101,7 +101,8 @@ export default function ProductDetails() {
     <div className="product-detail-layout">
       <div className="gallery"><div className="gallery-thumbs">{productImages.map((src, index) => {
         const imageColor = product.imageColors?.[src]
-        return <button key={src} className={image === index ? 'active' : ''} onClick={() => setImage(index)} title={imageColor ? displayColor(imageColor) : undefined}>
+        const thumbColor = imageColor || (image === index ? color : '')
+        return <button key={src} className={image === index ? 'active' : ''} style={{ '--gallery-thumb-color': thumbColor ? getProductColorSwatch(thumbColor, product) : '#b69a5b' }} onClick={() => setImage(index)} title={imageColor ? displayColor(imageColor) : undefined}>
           <img src={src} alt={`${copy.name || product.name} ${index + 1}`}/>
           {imageColor && <span className="gallery-thumb-color" style={{ background: getProductColorStyle(imageColor, product).backgroundImage || getProductColorStyle(imageColor, product).backgroundColor }} />}
         </button>

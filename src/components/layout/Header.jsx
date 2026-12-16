@@ -46,7 +46,7 @@ export default function Header() {
           <Menu size={21}/>
         </button>
         <Link className="brand" to="/" aria-label={`${storeData.store.storeName} home`}>
-          <span className="brand-mark">{storeData.store.logo}</span>
+          <img className="brand-logo" src="/images/logo.jpg" alt="" />
           <span>{storeData.store.storeName}</span>
         </Link>
         <form className="header-search" onSubmit={submitSearch} role="search">
@@ -109,7 +109,7 @@ export default function Header() {
         <button className="drawer-backdrop" aria-label={t('close')} onClick={closeMenu}/>
         <div className="mobile-drawer" role="dialog" aria-modal="true" aria-label={t('navMain')}>
           <div className="drawer-head">
-            <Link className="brand" to="/" onClick={closeMenu}><span className="brand-mark">{storeData.store.logo}</span>{storeData.store.storeName}</Link>
+            <Link className="brand" to="/" onClick={closeMenu}><img className="brand-logo" src="/images/logo.jpg" alt="" />{storeData.store.storeName}</Link>
             <button className="icon-button" onClick={closeMenu} aria-label={t('close')}><X/></button>
           </div>
           <form className="mobile-search" onSubmit={submitSearch} role="search">

@@ -19,6 +19,7 @@
 .header-main { height:76px; display:grid; grid-template-columns:180px 1fr 260px 190px; align-items:center; gap:24px; }
 .brand { display:flex; align-items:center; gap:9px; font-size:20px; font-weight:700; letter-spacing:.16em; }
 .brand-mark { width:32px; height:32px; display:grid; place-items:center; border:1px solid currentColor; border-radius:50%; font-family:'Manrope'; font-size:15px; letter-spacing:0; }
+.brand-logo { display:block; width:38px; height:38px; flex:0 0 auto; border-radius:50%; object-fit:cover; }
 .desktop-nav { display:flex; justify-content:center; gap:28px; }
 .desktop-nav a { position:relative; font-size:14px; color:var(--muted); }
 .desktop-nav a.active { color:var(--text); }
@@ -1114,6 +1115,13 @@ body { background: var(--bg); }
   text-decoration: none;
 }
 .gallery-thumbs button { position: relative; overflow: hidden; }
+.gallery-thumbs button:not(.active) { border-color: var(--gallery-thumb-color, #a5a89e); }
+.gallery-thumbs button.active {
+  z-index: 1;
+  border: 3px solid var(--gallery-thumb-color, #b69a5b);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gallery-thumb-color, #b69a5b) 35%, transparent), 0 5px 14px rgba(0, 0, 0, .28);
+  transform: scale(1.04);
+}
 .gallery-thumb-color {
   position: absolute;
   inset: auto 5px 5px auto;
