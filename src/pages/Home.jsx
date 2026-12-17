@@ -129,18 +129,19 @@ export default function Home() {
           </div>
         </div>
         {categories.length > 0 && <div className="featured-category-tabs" role="group" aria-label={locale === 'ar' ? 'تصفية المنتجات حسب القسم' : 'Filter by category'}>
-          <button type="button" className={featuredCategory === 'all' ? 'active' : ''} onClick={() => { setFeaturedCategory('all'); setFeaturedSubcategory('all') }}>{locale === 'ar' ? 'الكل' : 'All'}</button>
-          {categories.map((category) => {
-            const copy = getLocalizedContent('categories', category.slug, locale)
-            return <button type="button" key={category.id} className={featuredCategory === String(category.id) ? 'active' : ''} onClick={() => { setFeaturedCategory(String(category.id)); setFeaturedSubcategory('all') }}>{copy.name || category.name}</button>
-          })}
-        </div>}
-        {selectedCategorySubcategories.length > 0 && <div className="featured-category-tabs featured-subcategory-tabs" role="group" aria-label={locale === 'ar' ? 'الأقسام الفرعية' : 'Subcategories'}>
-          <button type="button" className={featuredSubcategory === 'all' ? 'active' : ''} onClick={() => setFeaturedSubcategory('all')}>{locale === 'ar' ? 'كل الأقسام' : 'All sections'}</button>
-          {selectedCategorySubcategories.map((subcategory) => {
-            const copy = getLocalizedContent('subcategories', subcategory.id, locale)
-            return <button type="button" key={subcategory.id} className={featuredSubcategory === String(subcategory.id) ? 'active' : ''} onClick={() => setFeaturedSubcategory(String(subcategory.id))}>{copy.name || subcategory.name}</button>
-          })}
+          {featuredCategory === 'all' || selectedCategorySubcategories.length === 0 ? <>
+            <button type="button" className={featuredCategory === 'all' ? 'active' : ''} onClick={() => { setFeaturedCategory('all'); setFeaturedSubcategory('all') }}>{locale === 'ar' ? 'الكل' : 'All'}</button>
+            {categories.map((category) => {
+              const copy = getLocalizedContent('categories', category.slug, locale)
+              return <button type="button" key={category.id} className={featuredCategory === String(category.id) ? 'active' : ''} onClick={() => { setFeaturedCategory(String(category.id)); setFeaturedSubcategory('all') }}>{copy.name || category.name}</button>
+            })}
+          </> : <>
+            <button type="button" onClick={() => { setFeaturedCategory('all'); setFeaturedSubcategory('all') }}>{locale === 'ar' ? 'الكل' : 'All'}</button>
+            {selectedCategorySubcategories.map((subcategory) => {
+              const copy = getLocalizedContent('subcategories', subcategory.id, locale)
+              return <button type="button" key={subcategory.id} className={featuredSubcategory === String(subcategory.id) ? 'active' : ''} onClick={() => setFeaturedSubcategory(String(subcategory.id))}>{copy.name || subcategory.name}</button>
+            })}
+          </>}
         </div>}
         {shelfProducts.length > 0
           ? <div className="product-shelf-track" ref={productShelfRef}>{shelfProducts.map((product) => <ProductCard key={product.id} product={product}/>)}</div>
