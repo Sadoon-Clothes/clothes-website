@@ -13,6 +13,7 @@ export default function Home() {
   const [bannerIndex, setBannerIndex] = useState(0)
   const [, setStoreVersion] = useState(0)
   const [featuredCategory, setFeaturedCategory] = useState('all')
+  const [featuredSubcategory, setFeaturedSubcategory] = useState('all')
   const productShelfRef = useRef(null)
   const banners = storeData.banners.filter((banner) =>
     banner?.active === true
@@ -59,8 +60,28 @@ export default function Home() {
   const newArrivals = sortProductsByNewest(storeData.products.filter((product) => isProductNew(product))).slice(0,4)
   const bestSellers = storeData.products.filter((product) => product.isBestSeller)
   const productShelfSource = sortProductsByNewest(storeData.products)
+  const selectedCategorySubcategories = featuredCategory === 'all' ? [] : storeData.subcategories.filter((subcategory) =>
+    subcategory.categoryId?.toString() === featuredCategory
+    && !(subcategory.parentSubcategoryId || '').toString()
+    && subcategory.name && subcategory.slug,
+  )
+  const selectedSubcategoryIds = featuredSubcategory === 'all' ? [] : (() => {
+    const ids = new Set([featuredSubcategory])
+    let changed = true
+    while (changed) {
+      changed = false
+      storeData.subcategories.forEach((subcategory) => {
+        if (ids.has(subcategory.parentSubcategoryId?.toString()) && !ids.has(subcategory.id?.toString())) {
+          ids.add(subcategory.id.toString())
+          changed = true
+        }
+      })
+    }
+    return ids
+  })()
   const shelfProducts = productShelfSource
     .filter((product) => featuredCategory === 'all' || String(product.categoryId) === featuredCategory)
+    .filter((product) => featuredSubcategory === 'all' || selectedSubcategoryIds.has(product.subcategoryId?.toString()))
     .slice(0, 12)
   const scrollProductShelf = (distance) => {
     productShelfRef.current?.scrollBy({ left: distance, behavior: 'smooth' })
@@ -108,10 +129,17 @@ export default function Home() {
           </div>
         </div>
         {categories.length > 0 && <div className="featured-category-tabs" role="group" aria-label={locale === 'ar' ? 'تصفية المنتجات حسب القسم' : 'Filter by category'}>
-          <button type="button" className={featuredCategory === 'all' ? 'active' : ''} onClick={() => setFeaturedCategory('all')}>{locale === 'ar' ? 'الكل' : 'All'}</button>
+          <button type="button" className={featuredCategory === 'all' ? 'active' : ''} onClick={() => { setFeaturedCategory('all'); setFeaturedSubcategory('all') }}>{locale === 'ar' ? 'الكل' : 'All'}</button>
           {categories.map((category) => {
             const copy = getLocalizedContent('categories', category.slug, locale)
-            return <button type="button" key={category.id} className={featuredCategory === String(category.id) ? 'active' : ''} onClick={() => setFeaturedCategory(String(category.id))}>{copy.name || category.name}</button>
+            return <button type="button" key={category.id} className={featuredCategory === String(category.id) ? 'active' : ''} onClick={() => { setFeaturedCategory(String(category.id)); setFeaturedSubcategory('all') }}>{copy.name || category.name}</button>
+          })}
+        </div>}
+        {selectedCategorySubcategories.length > 0 && <div className="featured-category-tabs featured-subcategory-tabs" role="group" aria-label={locale === 'ar' ? 'الأقسام الفرعية' : 'Subcategories'}>
+          <button type="button" className={featuredSubcategory === 'all' ? 'active' : ''} onClick={() => setFeaturedSubcategory('all')}>{locale === 'ar' ? 'كل الأقسام' : 'All sections'}</button>
+          {selectedCategorySubcategories.map((subcategory) => {
+            const copy = getLocalizedContent('subcategories', subcategory.id, locale)
+            return <button type="button" key={subcategory.id} className={featuredSubcategory === String(subcategory.id) ? 'active' : ''} onClick={() => setFeaturedSubcategory(String(subcategory.id))}>{copy.name || subcategory.name}</button>
           })}
         </div>}
         {shelfProducts.length > 0
