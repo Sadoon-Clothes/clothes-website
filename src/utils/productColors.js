@@ -25,6 +25,12 @@ const colors = {
   pink: { swatch: '#d58c9b', ar: 'وردي' },
 }
 
+export function getProductColorFilterKey(value, product) {
+  const details = product?.colorDetails?.[value]
+  if (details?.rainbow === true || details?.rainbow === 'true') return 'rainbow'
+  return String(value || '').trim().toLowerCase()
+}
+
 export function getProductColorSwatch(value, product) {
   const details = product?.colorDetails?.[value]
   const hex = String(details?.hex || '').trim()

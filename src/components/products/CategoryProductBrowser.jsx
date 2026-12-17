@@ -7,7 +7,7 @@ import { getLocalizedContent } from '../../services/storeService'
 import { useLocale } from '../../context/LocaleContext'
 import { formatPrice } from '../../utils/formatPrice'
 import { getProductCreatedAt, sortProductsByNewest } from '../../utils/productDate'
-import { getProductColorLabel, getProductColorStyle, getProductStartingPrice } from '../../utils/productColors'
+import { getProductColorFilterKey, getProductColorLabel, getProductColorStyle, getProductStartingPrice } from '../../utils/productColors'
 
 export default function CategoryProductBrowser({
   products,
@@ -33,7 +33,7 @@ export default function CategoryProductBrowser({
   const withCurrentParams = (url) => queryString ? `${url}?${queryString}` : url
   const sizes = [...new Set(products.flatMap((product) => product.variants?.sizes || []))]
   const colors = [...new Map(products.flatMap((product) => (product.variants?.colors || [])
-    .map((value) => [value, { value, product }]))).values()]
+    .map((value) => [getProductColorFilterKey(value, product), { value, product }]))).values()]
   const brands = [...new Set(products.map((product) => product.brand || 'Sadoon'))]
 
   const visibleProducts = useMemo(() => {
@@ -42,7 +42,7 @@ export default function CategoryProductBrowser({
       const localizedName = getLocalizedContent('products', product.slug, locale).name || product.name
       return (!query || `${product.name} ${localizedName} ${product.id}`.toLowerCase().includes(query))
         && (!size || product.variants?.sizes?.includes(size))
-        && (!color || product.variants?.colors?.includes(color))
+        && (!color || product.variants?.colors?.some((value) => getProductColorFilterKey(value, product) === color))
         && (!brand || (product.brand || 'Sadoon') === brand)
         && (!rating || Number(product.rating || 0) >= rating)
         && (!available || Number(product.stock || 0) > 0)
@@ -92,7 +92,8 @@ export default function CategoryProductBrowser({
     {sizes.length > 0 && <div className="filter-block"><span>{t('size')}</span><div className="size-filter">{sizes.map((item) => <button type="button" key={item} className={size === item ? 'active' : ''} onClick={() => setSize(size === item ? '' : item)}>{item}</button>)}</div></div>}
     {colors.length > 0 && <div className="filter-block"><span>{t('color')}</span><div className="color-filter">{colors.map(({ value, product }) => {
       const label = getProductColorLabel(value, locale, product)
-      return <button type="button" key={value} className={color === value ? 'active' : ''} title={label} aria-label={label} aria-pressed={color === value} onClick={() => setColor(color === value ? '' : value)} style={{ '--swatch': getProductColorStyle(value, product).backgroundColor || getProductColorStyle(value, product).backgroundImage }}/>
+      const filterKey = getProductColorFilterKey(value, product)
+      return <button type="button" key={filterKey} className={color === filterKey ? 'active' : ''} title={label} aria-label={label} aria-pressed={color === filterKey} onClick={() => setColor(color === filterKey ? '' : filterKey)} style={{ '--swatch': getProductColorStyle(value, product).backgroundColor || getProductColorStyle(value, product).backgroundImage }}/>
     })}</div></div>}
     {maximumAvailablePrice > 0 && <label className="filter-block"><span>{t('price')} · {formatPrice(priceLimit, locale)}</span><input type="range" min="0" max={maximumAvailablePrice} step={Math.max(1, Math.round(maximumAvailablePrice / 50))} value={priceLimit} onChange={(event) => setPriceLimit(Number(event.target.value))}/></label>}
     {brands.length > 1 && <div className="filter-block"><span>{t('brand')}</span>{brands.map((value) => <label className="check-row" key={value}><input type="radio" name="category-brand" checked={brand === value} onChange={() => setBrand(brand === value ? '' : value)}/>{value}</label>)}</div>}
