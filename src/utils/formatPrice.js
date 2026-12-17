@@ -1,5 +1,12 @@
 export function formatPrice(amount, locale = 'ar') {
-  return new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-EG', {
+  if (locale === 'ar') {
+    const number = new Intl.NumberFormat('ar-EG', {
+      maximumFractionDigits: 0,
+    }).format(Number(amount) || 0)
+    return `\u2066${number}\u00a0ج.م\u2069`
+  }
+
+  return new Intl.NumberFormat('en-EG', {
     style: 'currency',
     currency: 'EGP',
     maximumFractionDigits: 0,
