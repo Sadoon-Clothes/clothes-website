@@ -3,7 +3,7 @@ export function formatPrice(amount, locale = 'ar') {
     const number = new Intl.NumberFormat('en-EG', {
       maximumFractionDigits: 0,
     }).format(Number(amount) || 0)
-    return `\u2066${number}\u00a0ج.م\u2069`
+    return `\u2066${number}\u00a0EGP\u2069`
   }
 
   return new Intl.NumberFormat('en-EG', {
