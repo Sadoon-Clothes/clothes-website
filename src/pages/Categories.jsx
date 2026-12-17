@@ -3,6 +3,7 @@ import ProductCard from '../components/products/ProductCard'
 import CategoryProductBrowser from '../components/products/CategoryProductBrowser'
 import { getLocalizedContent, storeData } from '../services/storeService'
 import { useLocale } from '../context/LocaleContext'
+import { sortProductsByNewest } from '../utils/productDate'
 
 function isDisplayableCategory(category) {
   return category
@@ -50,7 +51,7 @@ export function CategoryDetails() {
     || subcategories.find((subcategory) => subcategory.image)?.image
     || storeData.products.find((product) => product.categoryId?.toString() === category.id?.toString() && product.images?.[0])?.images?.[0]
   const directProducts = category.directProducts === true
-  const products = storeData.products.filter((product) => product.categoryId === category.id)
+  const products = sortProductsByNewest(storeData.products.filter((product) => product.categoryId === category.id))
   const unassignedProducts = products.filter((product) => !product.subcategoryId)
   return <main className="container category-page">
     <nav className="breadcrumbs"><Link to="/">{t('home')}</Link><span>/</span><Link to="/categories">{t('categories')}</Link></nav>

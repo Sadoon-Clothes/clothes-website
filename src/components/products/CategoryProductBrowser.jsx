@@ -6,7 +6,7 @@ import CollectionProductCard from './CollectionProductCard'
 import { getLocalizedContent } from '../../services/storeService'
 import { useLocale } from '../../context/LocaleContext'
 import { formatPrice } from '../../utils/formatPrice'
-import { getProductCreatedAt } from '../../utils/productDate'
+import { getProductCreatedAt, sortProductsByNewest } from '../../utils/productDate'
 import { getProductColorLabel, getProductColorStyle, getProductStartingPrice } from '../../utils/productColors'
 
 export default function CategoryProductBrowser({
@@ -54,6 +54,7 @@ export default function CategoryProductBrowser({
     if (sort === 'rating') result.sort((a, b) => Number(b.rating || 0) - Number(a.rating || 0))
     if (sort === 'best-selling') result.sort((a, b) => Number(b.reviewCount || 0) - Number(a.reviewCount || 0))
     if (sort === 'newest') result.sort((a, b) => getProductCreatedAt(b) - getProductCreatedAt(a))
+    if (sort === 'featured') return sortProductsByNewest(result)
     return result
   }, [products, search, size, color, brand, rating, available, discounted, priceLimit, sort, locale])
 

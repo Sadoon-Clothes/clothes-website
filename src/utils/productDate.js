@@ -5,6 +5,10 @@ export function getProductCreatedAt(product) {
   return Number.isFinite(timestamp) ? timestamp : 0
 }
 
+export function sortProductsByNewest(products) {
+  return [...products].sort((first, second) => getProductCreatedAt(second) - getProductCreatedAt(first))
+}
+
 export function getProductNewBadgeExpiry(product) {
   const explicitExpiry = Date.parse(product?.newBadgeUntil || '')
   if (Number.isFinite(explicitExpiry)) return explicitExpiry

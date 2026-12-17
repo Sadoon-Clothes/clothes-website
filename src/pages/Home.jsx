@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import ProductCard from '../components/products/ProductCard'
 import { getLocalizedContent, initializeStore, storeData } from '../services/storeService'
 import { useLocale } from '../context/LocaleContext'
-import { getProductCreatedAt, isProductNew } from '../utils/productDate'
+import { isProductNew, sortProductsByNewest } from '../utils/productDate'
 
 export default function Home() {
   const { locale, t } = useLocale()
@@ -56,12 +56,9 @@ export default function Home() {
     || '/images/cto-1-3.jpg'
   const fallbackEditorialImage = storeData.products.find((product) => product.images?.[0])?.images?.[0]
     || '/images/cto-1-3.jpg'
-  const newArrivals = storeData.products.filter((product) => isProductNew(product)).sort((a,b) => getProductCreatedAt(b)-getProductCreatedAt(a)).slice(0,4)
+  const newArrivals = sortProductsByNewest(storeData.products.filter((product) => isProductNew(product))).slice(0,4)
   const bestSellers = storeData.products.filter((product) => product.isBestSeller)
-  const productShelfSource = [...storeData.products].sort((first, second) =>
-    Number(Boolean(second.isFeatured || second.isBestSeller))
-      - Number(Boolean(first.isFeatured || first.isBestSeller)),
-  )
+  const productShelfSource = sortProductsByNewest(storeData.products)
   const shelfProducts = productShelfSource
     .filter((product) => featuredCategory === 'all' || String(product.categoryId) === featuredCategory)
     .slice(0, 12)
