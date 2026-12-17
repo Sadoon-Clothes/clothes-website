@@ -851,6 +851,7 @@ body { background: var(--bg); }
 .product-info h3 { min-height: 38px; margin: 0 0 9px; font-size: 13px; line-height: 1.55; }
 .product-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
 .price { color: var(--text); font-size: 14px; font-weight: 800; }
+.price, .detail-price strong, .detail-price span, .size-price-options button small { font-family: 'DM Sans', sans-serif; font-variant-numeric: lining-nums tabular-nums; }
 .old-price { color: var(--muted); font-size: 11px; }
 .rating { margin-inline-start: auto; color: #ae7c37; font-size: 11px; }
 .product-colors { margin-top: 9px; }
