@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { useLocation } from 'react-router-dom'
 import Header from './components/layout/Header'
@@ -34,6 +34,17 @@ function ScrollToTop() {
   return null
 }
 
+function MetaPixelPageView() {
+  const { pathname, search } = useLocation()
+
+  useEffect(() => {
+    if (pathname === '/' && !search) return
+    window.fbq?.('track', 'PageView')
+  }, [pathname, search])
+
+  return null
+}
+
 export default function App() {
   return (
     <LocaleProvider>
@@ -41,6 +52,7 @@ export default function App() {
         <ShopProvider>
           <BrowserRouter>
           <ScrollToTop />
+          <MetaPixelPageView />
           <Header />
           <Routes>
             <Route path="/" element={<Home />} />
