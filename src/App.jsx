@@ -14,6 +14,7 @@ import { Categories, CategoryDetails, SubcategoryDetails } from './pages/Categor
 import Deals from './pages/Deals'
 import Wishlist from './pages/Wishlist'
 import NotFound from './pages/NotFound'
+import PrivacyPolicy from './pages/PrivacyPolicy'
 import './App.css'
 
 function Toast() {
@@ -84,6 +85,7 @@ export default function App() {
             <Route path="/category/:slug/:subcategorySlug/:nestedSubcategorySlug" element={<SubcategoryDetails />} />
             <Route path="/deals" element={<Deals />} />
             <Route path="/wishlist" element={<Wishlist />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/profile" element={<Navigate to="/wishlist" replace />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

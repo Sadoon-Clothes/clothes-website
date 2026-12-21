@@ -21,7 +21,7 @@ export default function Footer() {
           <div className="socials"><a href={storeData.store.socialLinks.instagram} aria-label={t('instagram')}><Camera size={18}/></a><a href={storeData.store.socialLinks.facebook} aria-label={t('facebook')}><Share2 size={18}/></a><a href={storeData.store.socialLinks.pinterest} aria-label={t('pinterest')}><Bookmark size={18}/></a></div>
         </div>
       </div>
-      <div className="container footer-bottom"><span>© 2026 {storeData.store.storeName}. {t('allRights')}</span><span>{t('privacy')} · {t('terms')} · {t('accessibility')}</span></div>
+      <div className="container footer-bottom"><span>© 2026 {storeData.store.storeName}. {t('allRights')}</span><span><Link to="/privacy">{t('privacy')}</Link> · {t('terms')} · {t('accessibility')}</span></div>
     </footer>
   )
 }
