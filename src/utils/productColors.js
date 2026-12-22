@@ -74,9 +74,35 @@ export function getProductColorLabel(value, locale = 'en', product) {
   return locale === 'ar' ? color?.ar || value : value
 }
 
+export function getProductPriceDetails(product, size) {
+  const basePrice = Number(product?.price) || 0
+  const baseOriginal = Number(product?.originalPrice) || 0
+  const discount = Number(product?.discount) || 0
+  const sizePrice = size ? Number(product?.sizePrices?.[size]) : NaN
+  const sizeOriginal = size ? Number(product?.sizeOriginalPrices?.[size]) : NaN
+
+  if (Number.isFinite(sizePrice) && sizePrice >= 0) {
+    if (Number.isFinite(sizeOriginal) && sizeOriginal > sizePrice) return { price: sizePrice, originalPrice: sizeOriginal }
+    if (baseOriginal > basePrice && Math.abs(sizePrice - baseOriginal) < 0.01) return { price: basePrice, originalPrice: sizePrice }
+    if (discount > 0 && sizePrice > basePrice) return { price: Math.round(sizePrice * (1 - discount / 100)), originalPrice: sizePrice }
+    return { price: sizePrice, originalPrice: baseOriginal > sizePrice ? baseOriginal : 0 }
+  }
+
+  if (baseOriginal > basePrice) return { price: basePrice, originalPrice: baseOriginal }
+  if (discount > 0 && discount < 100 && basePrice > 0) {
+    return { price: basePrice, originalPrice: Math.round(basePrice / (1 - discount / 100)) }
+  }
+  return { price: basePrice, originalPrice: 0 }
+}
+
+export function getProductStartingPriceDetails(product) {
+  const sizeNames = Object.keys(product?.sizePrices || {})
+  const choices = sizeNames.length
+    ? sizeNames.map((size) => getProductPriceDetails(product, size))
+    : [getProductPriceDetails(product)]
+  return choices.reduce((lowest, choice) => choice.price < lowest.price ? choice : lowest, choices[0] || { price: 0, originalPrice: 0 })
+}
+
 export function getProductStartingPrice(product) {
-  const sizePrices = Object.values(product?.sizePrices || {})
-    .map(Number)
-    .filter((price) => Number.isFinite(price) && price >= 0)
-  return sizePrices.length ? Math.min(...sizePrices) : Number(product?.price) || 0
+  return getProductStartingPriceDetails(product).price
 }

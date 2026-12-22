@@ -6,7 +6,7 @@ import { useLocale } from '../../context/LocaleContext'
 import { formatPrice } from '../../utils/formatPrice'
 import { getProductNewBadgeExpiry, isProductNew } from '../../utils/productDate'
 import { getLocalizedContent } from '../../services/storeService'
-import { getProductColorLabel, getProductColorStyle, getProductStartingPrice } from '../../utils/productColors'
+import { getProductColorLabel, getProductColorStyle, getProductStartingPriceDetails } from '../../utils/productColors'
 import { getProductCategoryPath } from '../../utils/productCategoryPath'
 
 export default function ProductCard({ product }) {
@@ -36,7 +36,7 @@ export default function ProductCard({ product }) {
   const image = (selectedColor && (product.colorImages?.[selectedColor]
     || product.images?.find((item) => product.imageColors?.[item] === selectedColor)))
     || product.images?.find((item) => typeof item === 'string' && item.trim())
-  const startingPrice = getProductStartingPrice(product)
+  const startingPrice = getProductStartingPriceDetails(product)
   const hasSizePrices = Object.values(product.sizePrices || {}).some((price) => Number(price) !== Number(product.price))
   return (
     <article className="product-card">
@@ -53,7 +53,7 @@ export default function ProductCard({ product }) {
       <div className="product-info">
         {categoryPath && <span className="product-category-label">{categoryPath}</span>}
         <Link to={`/product/${product.slug}`}><h3>{copy.name || product.name}</h3></Link>
-        <div className="product-meta"><span className="price">{hasSizePrices && <small className="price-from">{locale === 'ar' ? 'من ' : 'From '}</small>}{formatPrice(startingPrice, locale)}</span>{!hasSizePrices && product.originalPrice > startingPrice && <span className="old-price">{formatPrice(product.originalPrice, locale)}</span>}<span className="rating"><Star size={12} fill="currentColor" aria-hidden="true"/> {Number(product.rating || 0).toFixed(1)}</span></div>
+        <div className="product-meta"><span className="price">{hasSizePrices && <small className="price-from">{locale === 'ar' ? 'من ' : 'From '}</small>}{formatPrice(startingPrice.price, locale)}</span>{startingPrice.originalPrice > startingPrice.price && <span className="old-price">{formatPrice(startingPrice.originalPrice, locale)}</span>}<span className="rating"><Star size={12} fill="currentColor" aria-hidden="true"/> {Number(product.rating || 0).toFixed(1)}</span></div>
         {product.variants?.colors && <div className="product-colors">{product.variants.colors.slice(0,4).map((color) => <button type="button" key={color} className={selectedColor === color ? 'active' : ''} title={getProductColorLabel(color, locale, product)} aria-label={getProductColorLabel(color, locale, product)} aria-pressed={selectedColor === color} onClick={() => { setSelectedColor(color); setImageFailed(false) }} style={getProductColorStyle(color, product)}/>)}</div>}
         <Link className="product-view-link" to={`/product/${product.slug}`}>{locale === 'ar' ? 'عرض التفاصيل' : 'View details'} <ArrowLeft size={15}/></Link>
       </div>

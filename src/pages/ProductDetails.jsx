@@ -8,7 +8,7 @@ import { getLocalizedContent, reviewService, storeData } from '../services/store
 import { useShop } from '../context/ShopContext'
 import { useLocale } from '../context/LocaleContext'
 import { formatPrice } from '../utils/formatPrice'
-import { getProductColorLabel, getProductColorStyle, getProductColorSwatch } from '../utils/productColors'
+import { getProductColorLabel, getProductColorStyle, getProductColorSwatch, getProductPriceDetails } from '../utils/productColors'
 
 function getProductImages(product) {
   const colorImages = Object.values(product?.colorImages || {})
@@ -94,12 +94,7 @@ export default function ProductDetails() {
     : [['XS','82–86','64–68'],['S','87–92','69–74'],['M','93–98','75–80'],['L','99–104','81–86'],['XL','105–112','87–94'],['XXL','113–120','95–102']]
   const categoryCopy = getLocalizedContent('categories', category.slug, locale)
   const displayColor = (value) => getProductColorLabel(value, locale, product)
-  const variantPrice = activeSize ? Number(product.sizePrices?.[activeSize]) : NaN
-  const currentPrice = Number.isFinite(variantPrice) ? variantPrice : Number(product.price)
-  const hasVariantPrice = Number.isFinite(variantPrice) && variantPrice !== Number(product.price)
-  const currentOriginalPrice = hasVariantPrice
-    ? Number(product.sizeOriginalPrices?.[activeSize] ?? currentPrice)
-    : Number(product.originalPrice)
+  const { price: currentPrice, originalPrice: currentOriginalPrice } = getProductPriceDetails(product, activeSize)
   const currentDiscount = currentOriginalPrice > currentPrice
     ? Math.round((currentOriginalPrice - currentPrice) / currentOriginalPrice * 100)
     : 0
@@ -139,7 +134,7 @@ export default function ProductDetails() {
         <div className="detail-rating"><RatingStars rating={product.rating}/><span>{product.rating} ({product.reviewCount} {t('reviewCount')})</span></div>
         <div className="detail-price"><strong>{formatPrice(currentPrice, locale)}</strong>{currentOriginalPrice > currentPrice && <><span>{formatPrice(currentOriginalPrice, locale)}</span><b>-{currentDiscount}%</b></>}</div>
         <p className="detail-description">{copy.description || product.description}</p>
-        {sizeOptions.length > 0 && <div className="variant-block"><div className="variant-head"><strong>{t('size')}</strong><button onClick={() => setGuide(true)}>{t('sizeGuide')}</button></div><div className="variant-options size-price-options">{sizeOptions.map((value) => <button key={value} className={activeSize === value ? 'active' : ''} onClick={() => setSizeSelection({ productId, size: value })}><span>{value}</span><small>{formatPrice(Number(product.sizePrices?.[value] ?? product.price), locale)}</small></button>)}</div></div>}
+        {sizeOptions.length > 0 && <div className="variant-block"><div className="variant-head"><strong>{t('size')}</strong><button onClick={() => setGuide(true)}>{t('sizeGuide')}</button></div><div className="variant-options size-price-options">{sizeOptions.map((value) => { const sizePrice = getProductPriceDetails(product, value); return <button key={value} className={activeSize === value ? 'active' : ''} onClick={() => setSizeSelection({ productId, size: value })}><span>{value}</span><small>{formatPrice(sizePrice.price, locale)}{sizePrice.originalPrice > sizePrice.price && <span className="old-price">{formatPrice(sizePrice.originalPrice, locale)}</span>}</small></button> })}</div></div>}
         {product.variants?.colors && <div className="variant-block"><div className="variant-head"><strong>{t('color')}</strong><span>{displayColor(color || product.variants.colors[0])}</span></div><div className="color-options">{product.variants.colors.map((value) => <button key={value} className={color === value ? 'active' : ''} onClick={() => { setColor(value); const colorImageIndex = productImages.indexOf(product.colorImages?.[value]); const matchingImageIndex = colorImageIndex >= 0 ? colorImageIndex : productImages.findIndex((src) => product.imageColors?.[src] === value); if (matchingImageIndex >= 0) setImage(matchingImageIndex) }} title={displayColor(value)} aria-label={displayColor(value)} style={getProductColorStyle(value, product)}/>)}</div></div>}
         <div className="product-action-row">
           <a className="product-order-link product-order-detail" href={orderUrl} target="_blank" rel="noreferrer"><MessageCircle size={17}/>{locale === 'ar' ? 'اطلب من هنا' : 'Order here'}</a>
