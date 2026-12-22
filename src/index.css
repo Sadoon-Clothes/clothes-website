@@ -31,6 +31,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
 body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--bg); color: var(--text); transition: background .25s, color .25s; }
 button, input, select { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
