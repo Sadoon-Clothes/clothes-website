@@ -1,8 +1,10 @@
 export function formatPrice(amount, locale = 'ar') {
+  const value = Number(amount) || 0
+  const displayAmount = value > 0 && Number.isInteger(value) && value % 10 === 0 ? value - 1 : value
   if (locale === 'ar') {
     const number = new Intl.NumberFormat('en-EG', {
       maximumFractionDigits: 0,
-    }).format(Number(amount) || 0)
+    }).format(displayAmount)
     return `\u2066${number}\u00a0EGP\u2069`
   }
 
@@ -10,5 +12,5 @@ export function formatPrice(amount, locale = 'ar') {
     style: 'currency',
     currency: 'EGP',
     maximumFractionDigits: 0,
-  }).format(amount)
+  }).format(displayAmount)
 }
