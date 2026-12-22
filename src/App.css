@@ -1055,7 +1055,8 @@ body { background: var(--bg); }
 .featured-category-tabs button { flex: 0 0 auto; min-height: 34px; padding: 0 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); color: var(--muted); font-size: 11px; transition: .18s ease; }
 .featured-category-tabs button:hover { border-color: var(--market-accent); color: var(--text); }
 .featured-category-tabs button.active { border-color: var(--market-navy); background: var(--market-navy); color: #fff; }
-.product-shelf-track { display: flex; gap: 14px; overflow-x: auto; padding: 2px 2px 14px; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.product-shelf-track { display: flex; gap: 14px; overflow-x: auto; padding: 2px 2px 14px; scroll-snap-type: x mandatory; scrollbar-width: none; scrollbar-color: transparent transparent; }
+.product-shelf-track::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .product-shelf-track .product-card { flex: 0 0 calc((100% - 42px) / 4); min-width: 0; scroll-snap-align: start; }
 .featured-shelf-empty { margin: 0; padding: 20px; border: 1px dashed var(--border); border-radius: 13px; color: var(--muted); text-align: center; }
 @media (max-width: 1024px) {
