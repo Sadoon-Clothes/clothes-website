@@ -5,6 +5,8 @@ import ProductCard from '../components/products/ProductCard'
 import { getLocalizedContent, initializeStore, storeData } from '../services/storeService'
 import { useLocale } from '../context/LocaleContext'
 import { isProductNew, sortProductsByNewest } from '../utils/productDate'
+import { getDisplayPriceAmount } from '../utils/formatPrice'
+import { getProductStartingPrice } from '../utils/productColors'
 
 export default function Home() {
   const { locale, t } = useLocale()
@@ -59,6 +61,10 @@ export default function Home() {
     || '/images/cto-1-3.jpg'
   const newArrivals = sortProductsByNewest(storeData.products.filter((product) => isProductNew(product))).slice(0,4)
   const bestSellers = storeData.products.filter((product) => product.isBestSeller)
+  const affordableProducts = sortProductsByNewest(storeData.products.filter((product) => {
+    const displayPrice = getDisplayPriceAmount(getProductStartingPrice(product))
+    return displayPrice > 0 && displayPrice <= 999
+  }))
   const productShelfSource = sortProductsByNewest(storeData.products)
   const selectedCategorySubcategories = storeData.subcategories.filter((subcategory) =>
     (featuredCategory === 'all' || subcategory.categoryId?.toString() === featuredCategory)
@@ -138,6 +144,10 @@ export default function Home() {
         {shelfProducts.length > 0
           ? <div className="product-shelf-track" ref={productShelfRef}>{shelfProducts.map((product) => <ProductCard key={product.id} product={product}/>)}</div>
           : <p className="featured-shelf-empty">{locale === 'ar' ? 'لا توجد منتجات في هذا القسم حاليًا.' : 'No products in this category yet.'}</p>}
+      </section>}
+      {affordableProducts.length > 0 && <section className="section container affordable-products">
+        <div className="section-head"><div><p className="eyebrow">{locale === 'ar' ? 'اختيارات على قد الميزانية' : 'Easy on your budget'}</p><h2>{locale === 'ar' ? 'منتجات أقل من 1000 جنيه' : 'Under EGP 1,000'}</h2></div></div>
+        <div className="product-grid">{affordableProducts.map((product) => <ProductCard key={product.id} product={product}/>)}</div>
       </section>}
       <section className="store-benefits container" aria-label={locale === 'ar' ? 'مميزات المتجر' : 'Store highlights'}>
         <div><span><LayoutGrid size={19}/></span><p><strong>{locale === 'ar' ? 'أقسام سهلة' : 'Easy browsing'}</strong><small>{locale === 'ar' ? 'وصل للقطعة المناسبة بسرعة' : 'Find what you are looking for'}</small></p></div>

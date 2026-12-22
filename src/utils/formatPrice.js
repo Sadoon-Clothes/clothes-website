@@ -1,6 +1,10 @@
-export function formatPrice(amount, locale = 'ar') {
+export function getDisplayPriceAmount(amount) {
   const value = Number(amount) || 0
-  const displayAmount = value > 0 && Number.isInteger(value) && value % 10 === 0 ? value - 1 : value
+  return value > 0 && Number.isInteger(value) && value % 10 === 0 ? value - 1 : value
+}
+
+export function formatPrice(amount, locale = 'ar') {
+  const displayAmount = getDisplayPriceAmount(amount)
   if (locale === 'ar') {
     const number = new Intl.NumberFormat('en-EG', {
       maximumFractionDigits: 0,
