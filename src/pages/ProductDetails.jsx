@@ -108,17 +108,19 @@ export default function ProductDetails() {
   const productSpecifications = Object.keys(copy.specifications || {}).length
     ? copy.specifications
     : product.specifications || {}
-  const orderSpecs = [
+  const orderPrice = currentOriginalPrice > currentPrice
+    ? `${formatPrice(currentPrice, locale)} بدل ${formatPrice(currentOriginalPrice, locale)} (خصم ${currentDiscount}%)`
+    : formatPrice(currentPrice, locale)
+  const orderDetails = [
     activeSize ? `${t('size')}: ${activeSize}` : '',
     color ? `${t('color')}: ${displayColor(color)}` : '',
     ...Object.entries(productSpecifications)
       .filter(([, value]) => value != null && String(value).trim())
       .map(([key, value]) => `${key}: ${value}`),
-  ].filter(Boolean).join('\n')
-  const baseOrderMessage = locale === 'ar'
-    ? `عاوز اطلب\nاسم المنتج: ${copy.name || product.name}\nرقم المنتج: ${product.id}\nرابط المنتج: ${productUrl}\nالمواصفات:\n${orderSpecs || 'يرجى توضيح المواصفات المطلوبة.'}`
-    : `I'd like to order\nProduct: ${copy.name || product.name}\nProduct number: ${product.id}\nLink: ${productUrl}\nSpecifications:\n${orderSpecs || 'Please confirm the requested specifications.'}`
-  const orderMessage = orderSpecs ? baseOrderMessage : baseOrderMessage.split('\n').slice(0, 4).join('\n')
+  ].filter(Boolean)
+  const orderMessage = locale === 'ar'
+    ? ['عاوز اطلب', `اسم المنتج: ${copy.name || product.name}`, `رقم المنتج: ${product.id}`, `السعر: ${orderPrice}`, ...orderDetails, `رابط المنتج: ${productUrl}`].join('\n')
+    : ["I'd like to order", `Product: ${copy.name || product.name}`, `Product number: ${product.id}`, `Price: ${orderPrice}`, ...orderDetails, `Link: ${productUrl}`].join('\n')
   const orderUrl = `https://wa.me/201149136865?text=${encodeURIComponent(orderMessage)}`
   return <main className="container product-page">
     <nav className="breadcrumbs"><Link to="/">{t('home')}</Link><span>/</span><Link to={`/category/${category.slug}`}>{categoryCopy.name || category.name}</Link>{subcategory && <>{subcategoryParent ? <><span>/</span><Link to={`/category/${category.slug}/${subcategoryParent.slug}`}>{subcategoryParentCopy.name || subcategoryParent.name}</Link><span>/</span><Link to={`/category/${category.slug}/${subcategoryParent.slug}/${subcategory.slug}`}>{subcategoryCopy.name || subcategory.name}</Link></> : <><span>/</span><Link to={`/category/${category.slug}/${subcategory.slug}`}>{subcategoryCopy.name || subcategory.name}</Link></>}</>}<span>/</span><span>{copy.name || product.name}</span></nav>
